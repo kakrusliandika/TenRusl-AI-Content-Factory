@@ -1,0 +1,16 @@
+services:
+  9router:
+    image: ${ROUTER_IMAGE:?Set reviewed image tag or digest}
+    restart: unless-stopped
+    ports: ["127.0.0.1:20128:20128"]
+    environment:
+      PORT: "20128"
+      DATA_DIR: /app/data
+      INITIAL_PASSWORD: ${ROUTER_PASSWORD:?Generate router secret}
+      JWT_SECRET: ${ROUTER_JWT:?Generate router secret}
+      API_KEY_SECRET: ${ROUTER_API_SECRET:?Generate router secret}
+    volumes: [router_data:/app/data]
+    networks: [factory]
+    mem_limit: 1024m
+volumes:
+  router_data:

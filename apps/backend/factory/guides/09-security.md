@@ -1,0 +1,8 @@
+# Security checklist
+- Secret random di .env; jangan commit; Unix chmod 600; Windows ACL user. Admin password minimum 16 karakter. Rotasi password secara terkontrol; aktifkan exit/restart, hapus sessions lama melalui maintenance. Single-admin, tidak ada RBAC/MFA internal. Untuk deployment publik gunakan trusted network/VPN dan reverse proxy dengan additional auth bila diperlukan.
+- HTTPS reverse proxy, cookie HttpOnly, SameSite Strict, Secure pada mode vps; session digest di database, expiry 12 jam. CSRF custom header, tidak ada permissive CORS. Login throttling persisten global (10 gagal/5 menit); kemungkinan DoS global. Tambahkan upstream rate-limit/WAF jika publik.
+- Axum proxy batasi request ke 150KB. Backend input divalidasi Pydantic, job queue terbatas. Rendering command array tanpa shell, text media via Pillow, path output server-generated, file allowlist, ffprobe QC. File sumber URL tidak di-fetch. No Docker socket, no shell endpoint. API private; n8n credential tidak boleh admin.
+- Wajib review image tag/digest, vulnerability scan Docker dan Cargo/Python dependencies; tag base OS updates tidak immutable, lockfile pin package version. Proyek belum lulus pentest/scan image.
+- Database, backup, snapshots mengandung content, session hashes dan metadata; enkripsi backup di luar aplikasi; akses hanya admin. Gunakan off-site storage (rclone encrypted remote jika dipersiapkan pengguna). Jangan simpan secrets di prompt.
+- Konten legal, sumber, suara dan fakta diperiksa manusia. Tidak ada voice cloning otomatis.
+- Jika kejadian kebocoran: stop public access, rotate .env secrets dan token upstream, revoke sessions, inspect volume and logs, restore clean backup, test ulang.

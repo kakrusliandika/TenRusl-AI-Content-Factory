@@ -1,0 +1,14 @@
+[package]
+name = "factory-panel-ui"
+version = "1.1.0"
+edition = "2021"
+[lib]
+crate-type = ["cdylib"]
+[dependencies]
+wasm-bindgen = "=0.2.100"
+wasm-bindgen-futures = "=0.4.50"
+js-sys = "=0.3.77"
+serde_json = "1"
+[dependencies.web-sys]
+version = "=0.3.77"
+features = ["Window","Document","Element","Node","HtmlElement","HtmlInputElement","HtmlTextAreaElement","HtmlSelectElement","HtmlFormElement","Event","EventTarget","Request","RequestInit","RequestMode","Response","Headers","Storage","Location","HtmlBodyElement","console"]

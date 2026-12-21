@@ -1,0 +1,72 @@
+{
+  "name": "TenRusl - Daily Draft (disabled)",
+  "nodes": [
+    {
+      "name": "Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ],
+      "id": "c020baeb-2e35-4d24-b7d6-fb9d1d07d141"
+    },
+    {
+      "name": "Factory API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/api/jobs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"title\": \"Contoh video terjadwal\", \"brief\": \"Ganti brief dengan konten asli sebelum menjalankan workflow.\", \"language\": \"id\", \"mode\": \"template\"}",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'daily-content-' + $now.toISODate() }}"
+            }
+          ]
+        }
+      },
+      "position": [
+        260,
+        0
+      ],
+      "id": "8c3a851c-18e2-4eb9-a1a0-482f8f93fb5c"
+    }
+  ],
+  "connections": {
+    "Trigger": {
+      "main": [
+        [
+          {
+            "node": "Factory API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta"
+  }
+}

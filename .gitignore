@@ -1,0 +1,26 @@
+.env
+.env.*
+!.env.example
+.venv/
+node_modules/
+dist/
+__pycache__/
+*.py[cod]
+data/
+backups/
+*.zip
+*.tar
+*.dump
+.DS_Store
+
+**/target/
+
+data-dev/
+
+# Deliverable prebuilt Rust browser artifacts (rebuildable)
+!apps/panel/dist/
+!apps/panel/dist/factory_panel_ui.js
+!apps/panel/dist/factory_panel_ui_bg.wasm
+
+monitor.env
+logs/manager.jsonl

@@ -1,0 +1,80 @@
+name: tenrusl-factory
+x-common: &common
+  image: tenrusl-content-factory:1.1.0
+  build: .
+  init: true
+  restart: unless-stopped
+  user: "10001:10001"
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  read_only: true
+  tmpfs: [/tmp:size=128m]
+  volumes:
+    - factory_data:/data
+  environment: &base-env
+    FACTORY_DATA: /data
+    MAX_QUEUED_JOBS: ${MAX_QUEUED_JOBS:-30}
+    FFMPEG_THREADS: ${FFMPEG_THREADS:-2}
+    TTS_MODE: ${TTS_MODE:-auto}
+    OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+    OLLAMA_URL: http://ollama:11434
+  networks: [factory]
+services:
+  api:
+    <<: *common
+    env_file: [./monitor.env]
+    volumes:
+      - factory_data:/data
+      - ./logs:/host-logs:ro
+    environment:
+      <<: *base-env
+      FACTORY_N8N: ${FACTORY_N8N:-false}
+      FACTORY_9ROUTER: ${FACTORY_9ROUTER:-false}
+      FACTORY_FREELLMAPI: ${FACTORY_FREELLMAPI:-false}
+      FACTORY_OLLAMA: ${FACTORY_OLLAMA:-false}
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Run installer to generate secrets}
+      AUTOMATION_TOKEN: ${AUTOMATION_TOKEN:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    mem_limit: 512m
+  panel:
+    image: tenrusl-rust-panel:1.1.0
+    build:
+      context: .
+      dockerfile: apps/panel/Dockerfile
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/tmp:size=32m]
+    ports: ["127.0.0.1:${LOCAL_PORT:-8000}:8080"]
+    networks: [factory]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD","curl","-fsS","http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+    mem_limit: 256m
+  worker:
+    <<: *common
+    command: ["python","-m","factory.worker"]
+    depends_on:
+      api:
+        condition: service_healthy
+    cpus: ${WORKER_CPUS:-2}
+    mem_limit: ${WORKER_MEMORY:-2048m}
+    stop_grace_period: 20s
+volumes:
+  factory_data:
+networks:
+  factory:

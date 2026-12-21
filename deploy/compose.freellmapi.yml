@@ -1,0 +1,13 @@
+services:
+  freellmapi:
+    image: ${FREELLMAPI_IMAGE:?Set reviewed image tag or digest}
+    restart: unless-stopped
+    ports: ["127.0.0.1:3001:3001"]
+    environment:
+      PORT: "3001"
+      ENCRYPTION_KEY: ${FREEAPI_ENCRYPTION_KEY:?Generate encryption key}
+    volumes: [freeapi_data:/app/server/data]
+    networks: [factory]
+    mem_limit: 1024m
+volumes:
+  freeapi_data:

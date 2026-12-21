@@ -1,0 +1,386 @@
+[
+  {
+    "number": 1,
+    "name": "Ubuntu Linux",
+    "purpose": "Sistem operasi",
+    "probe": ""
+  },
+  {
+    "number": 2,
+    "name": "GitHub Codespaces",
+    "purpose": "Cloud PC",
+    "probe": ""
+  },
+  {
+    "number": 3,
+    "name": "Dev Container + noVNC",
+    "purpose": "Development dan desktop",
+    "probe": ""
+  },
+  {
+    "number": 4,
+    "name": "Git + GitHub CLI",
+    "purpose": "Repository management",
+    "probe": "git"
+  },
+  {
+    "number": 5,
+    "name": "Node.js LTS + npm",
+    "purpose": "JavaScript runtime",
+    "probe": ""
+  },
+  {
+    "number": 6,
+    "name": "Rust WASM UI (replaces TypeScript/React)",
+    "purpose": "Frontend development",
+    "probe": ""
+  },
+  {
+    "number": 7,
+    "name": "Python + venv",
+    "purpose": "AI dan backend",
+    "probe": "python"
+  },
+  {
+    "number": 8,
+    "name": "Docker + Compose",
+    "purpose": "Container management",
+    "probe": "docker"
+  },
+  {
+    "number": 9,
+    "name": "PostgreSQL",
+    "purpose": "Database",
+    "probe": "database"
+  },
+  {
+    "number": 10,
+    "name": "Rust + Golang",
+    "purpose": "Development tambahan",
+    "probe": ""
+  },
+  {
+    "number": 11,
+    "name": "Redis",
+    "purpose": "Queue dan cache",
+    "probe": "redis"
+  },
+  {
+    "number": 12,
+    "name": "Nginx",
+    "purpose": "Reverse proxy",
+    "probe": ""
+  },
+  {
+    "number": 13,
+    "name": "FreeLLMAPI",
+    "purpose": "Agregasi free-tier API",
+    "probe": "freellmapi"
+  },
+  {
+    "number": 14,
+    "name": "9Router",
+    "purpose": "AI model routing",
+    "probe": "9router"
+  },
+  {
+    "number": 15,
+    "name": "OpenCode",
+    "purpose": "Coding agent",
+    "probe": ""
+  },
+  {
+    "number": 16,
+    "name": "Pydantic AI",
+    "purpose": "Content agent runtime",
+    "probe": "pydantic_ai"
+  },
+  {
+    "number": 17,
+    "name": "YouTube Agent Skill",
+    "purpose": "11 skill konten YouTube",
+    "probe": ""
+  },
+  {
+    "number": 18,
+    "name": "Hallmark",
+    "purpose": "Desain dan audit frontend",
+    "probe": ""
+  },
+  {
+    "number": 19,
+    "name": "Custom Agent Skills",
+    "purpose": "Produksi dan distribusi",
+    "probe": ""
+  },
+  {
+    "number": 20,
+    "name": "Free Token Policy Engine",
+    "purpose": "Membatasi biaya dan kuota",
+    "probe": ""
+  },
+  {
+    "number": 21,
+    "name": "llama.cpp",
+    "purpose": "LLM lokal tanpa biaya token",
+    "probe": "llama"
+  },
+  {
+    "number": 22,
+    "name": "n8n Community",
+    "purpose": "Master orchestrator",
+    "probe": "n8n"
+  },
+  {
+    "number": 23,
+    "name": "FastAPI",
+    "purpose": "Backend dan adapter",
+    "probe": "fastapi"
+  },
+  {
+    "number": 24,
+    "name": "Pydantic",
+    "purpose": "Validasi data JSON",
+    "probe": "pydantic"
+  },
+  {
+    "number": 25,
+    "name": "Trafilatura",
+    "purpose": "Ekstraksi artikel",
+    "probe": "trafilatura"
+  },
+  {
+    "number": 26,
+    "name": "RSS Feed",
+    "purpose": "Riset informasi",
+    "probe": ""
+  },
+  {
+    "number": 27,
+    "name": "SearXNG",
+    "purpose": "Web search",
+    "probe": "searxng"
+  },
+  {
+    "number": 28,
+    "name": "Playwright",
+    "purpose": "Browser automation dan testing",
+    "probe": "playwright"
+  },
+  {
+    "number": 29,
+    "name": "Voicebox",
+    "purpose": "Voice cloning dan TTS",
+    "probe": "voicebox"
+  },
+  {
+    "number": 30,
+    "name": "Piper TTS",
+    "purpose": "TTS ringan",
+    "probe": "piper"
+  },
+  {
+    "number": 31,
+    "name": "Faster Whisper",
+    "purpose": "Transkripsi audio",
+    "probe": "whisper"
+  },
+  {
+    "number": 32,
+    "name": "Silero VAD",
+    "purpose": "Deteksi suara",
+    "probe": ""
+  },
+  {
+    "number": 33,
+    "name": "FFmpeg",
+    "purpose": "Rendering, editing dan mixing",
+    "probe": "ffmpeg"
+  },
+  {
+    "number": 34,
+    "name": "FFprobe",
+    "purpose": "Validasi media",
+    "probe": "ffprobe"
+  },
+  {
+    "number": 35,
+    "name": "Pillow + OpenCV",
+    "purpose": "Image processing",
+    "probe": "pillow"
+  },
+  {
+    "number": 36,
+    "name": "pysubs2 + libass",
+    "purpose": "Subtitle",
+    "probe": "pysubs2"
+  },
+  {
+    "number": 37,
+    "name": "Pexels / Pixabay / Wikimedia",
+    "purpose": "Stock media legal",
+    "probe": ""
+  },
+  {
+    "number": 38,
+    "name": "ComfyUI",
+    "purpose": "Generasi visual",
+    "probe": "comfyui"
+  },
+  {
+    "number": 39,
+    "name": "Stable Diffusion 1.5",
+    "purpose": "Model text-to-image",
+    "probe": ""
+  },
+  {
+    "number": 40,
+    "name": "stable-diffusion.cpp",
+    "purpose": "Image inference CPU",
+    "probe": ""
+  },
+  {
+    "number": 41,
+    "name": "Remotion",
+    "purpose": "Motion graphics",
+    "probe": ""
+  },
+  {
+    "number": 42,
+    "name": "Google Drive",
+    "purpose": "Arsip hasil produksi",
+    "probe": "drive"
+  },
+  {
+    "number": 43,
+    "name": "Rclone",
+    "purpose": "Sinkronisasi dan backup",
+    "probe": "rclone"
+  },
+  {
+    "number": 44,
+    "name": "Cloudflare R2",
+    "purpose": "Media staging untuk upload API",
+    "probe": "r2"
+  },
+  {
+    "number": 45,
+    "name": "Cloudflare Workers",
+    "purpose": "Webhook dan callback",
+    "probe": "workers"
+  },
+  {
+    "number": 46,
+    "name": "YouTube Data API",
+    "purpose": "Upload video dan Shorts",
+    "probe": "youtube"
+  },
+  {
+    "number": 47,
+    "name": "TikTok Content Posting API",
+    "purpose": "Upload TikTok",
+    "probe": "tiktok"
+  },
+  {
+    "number": 48,
+    "name": "Facebook Graph API",
+    "purpose": "Upload Page dan Reels",
+    "probe": "facebook"
+  },
+  {
+    "number": 49,
+    "name": "Instagram API",
+    "purpose": "Upload media dan Reels",
+    "probe": "instagram"
+  },
+  {
+    "number": 50,
+    "name": "Threads API",
+    "purpose": "Publikasi konten",
+    "probe": "threads"
+  },
+  {
+    "number": 51,
+    "name": "SnackVideo Export Adapter",
+    "purpose": "Paket upload SnackVideo",
+    "probe": ""
+  },
+  {
+    "number": 52,
+    "name": "YouTube Analytics API",
+    "purpose": "Evaluasi performa",
+    "probe": "analytics"
+  },
+  {
+    "number": 53,
+    "name": "Postiz",
+    "purpose": "Alternatif social scheduler",
+    "probe": "postiz"
+  },
+  {
+    "number": 54,
+    "name": "Rust WASM UI (replaces TypeScript/React)",
+    "purpose": "Dashboard",
+    "probe": ""
+  },
+  {
+    "number": 55,
+    "name": "ShellCheck",
+    "purpose": "Audit Bash installer",
+    "probe": ""
+  },
+  {
+    "number": 56,
+    "name": "Trivy",
+    "purpose": "Security scanning",
+    "probe": ""
+  },
+  {
+    "number": 57,
+    "name": "Gitleaks",
+    "purpose": "Secret scanning",
+    "probe": ""
+  },
+  {
+    "number": 58,
+    "name": "pytest + Vitest",
+    "purpose": "Automated testing",
+    "probe": ""
+  },
+  {
+    "number": 59,
+    "name": "Lighthouse",
+    "purpose": "Audit performa",
+    "probe": ""
+  },
+  {
+    "number": 60,
+    "name": "Service Manager",
+    "purpose": "Start, stop, restart",
+    "probe": ""
+  },
+  {
+    "number": 61,
+    "name": "Health Check",
+    "purpose": "Validasi layanan",
+    "probe": "api"
+  },
+  {
+    "number": 62,
+    "name": "Backup & Restore",
+    "purpose": "Pemulihan data",
+    "probe": ""
+  },
+  {
+    "number": 63,
+    "name": "Job State Manager",
+    "purpose": "Antrean dan recovery",
+    "probe": "worker"
+  },
+  {
+    "number": 64,
+    "name": "Resource Monitor",
+    "purpose": "CPU, RAM, disk dan token",
+    "probe": ""
+  }
+]

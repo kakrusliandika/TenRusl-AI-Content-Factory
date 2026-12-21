@@ -1,0 +1,44 @@
+# Instalasi Linux Mint
+Target: Linux Mint berbasis Ubuntu. Gunakan profile Lite untuk perangkat 4 core / RAM 8 GB. Dukungan runtime harus diperiksa pada perangkat aktual.
+## 1. Preflight
+```bash
+cat /etc/os-release
+uname -m
+free -h
+df -h
+nproc
+sudo apt update
+sudo apt install -y git curl python3 ca-certificates
+```
+## 2. Docker Engine dan Compose
+Referensi resmi: https://docs.docker.com/engine/install/ubuntu/
+Mint turunan Ubuntu: verifikasi UBUNTU_CODENAME dalam /etc/os-release. Ikuti panduan Ubuntu dengan release dasarnya; dukungan turunan perlu diuji.
+Untuk jalur Docker CE, setelah repository resmi terpasang, install package docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin dengan apt/dnf sesuai OS (jangan campur package distro).
+```bash
+sudo systemctl enable --now docker
+sudo docker version
+sudo docker compose version
+```
+Gunakan akun non-root. Jika memilih docker group, grup tersebut setara hak istimewa root; hanya untuk admin terpercaya:
+```bash
+sudo usermod -aG docker "$USER"
+```
+Logout/login kembali. Jangan chmod 666 Docker socket. Alternatif rootless jika diuji.
+```bash
+docker run --rm hello-world
+docker compose version
+```
+## 3. Ekstrak dan instal
+```bash
+cd TenRusl-AI-Content-Factory
+bash install.sh --profile lite
+python3 scripts/manage.py credentials
+python3 scripts/manage.py doctor
+```
+Buka http://localhost:8000. Jalankan pipeline demonstrasi dan backup menurut [panduan universal](universal.md).
+## 4. Troubleshooting khusus
+- Repository gagal: cocokkan codename, arsitektur dan key; jangan menonaktifkan verifikasi TLS.
+- Permission denied: periksa service Docker dan login ulang setelah group.
+- Port konflik: pada .env atur LOCAL_PORT=18000, lalu scripts/manage.py start.
+- OOM: matikan n8n/Ollama, kurangi FFMPEG_THREADS/worker limit sesuai RAM, cek disk.
+- Stop/restart, backup, restore, upgrade dan uninstall: [maintenance](../10-maintenance.md).

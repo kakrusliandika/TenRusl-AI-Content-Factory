@@ -1,0 +1,18 @@
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    environment:
+      FACTORY_DOMAIN: ${FACTORY_DOMAIN:?Configure public domain}
+    ports: ["80:80","443:443","443:443/udp"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [factory]
+    depends_on:
+      panel:
+        condition: service_healthy
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: factory
+      POSTGRES_USER: factory
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Generate DB_PASSWORD}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    networks: [factory]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U factory -d factory"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    mem_limit: 768m
+  api:
+    environment:
+      DATABASE_URL: postgresql://factory:${DB_PASSWORD}@db:5432/factory
+    depends_on:
+      db:
+        condition: service_healthy
+  worker:
+    environment:
+      DATABASE_URL: postgresql://factory:${DB_PASSWORD}@db:5432/factory
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  postgres_data:

@@ -1,0 +1,48 @@
+{
+  "name": "TenRusl - Health Check",
+  "nodes": [
+    {
+      "name": "Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ],
+      "id": "14ab1443-317d-4487-b8ab-e4915d3d11a4"
+    },
+    {
+      "name": "Factory API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "http://api:8000/healthz",
+        "options": {}
+      },
+      "position": [
+        260,
+        0
+      ],
+      "id": "80b82fe9-7f9c-43f4-9221-468a947ab70f"
+    }
+  ],
+  "connections": {
+    "Trigger": {
+      "main": [
+        [
+          {
+            "node": "Factory API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta"
+  }
+}

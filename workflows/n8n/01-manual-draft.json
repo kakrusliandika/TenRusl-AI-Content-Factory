@@ -1,0 +1,54 @@
+{
+  "name": "TenRusl - Manual Draft",
+  "nodes": [
+    {
+      "name": "Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ],
+      "id": "f5b42b0a-2db3-40e1-a076-3d5f9e1e93ff"
+    },
+    {
+      "name": "Factory API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/api/jobs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"title\": \"Contoh video terjadwal\", \"brief\": \"Ganti brief dengan konten asli sebelum menjalankan workflow.\", \"language\": \"id\", \"mode\": \"template\"}",
+        "options": {}
+      },
+      "position": [
+        260,
+        0
+      ],
+      "id": "687d0481-56aa-45e7-a8fe-caebc58222f9"
+    }
+  ],
+  "connections": {
+    "Trigger": {
+      "main": [
+        [
+          {
+            "node": "Factory API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta"
+  }
+}

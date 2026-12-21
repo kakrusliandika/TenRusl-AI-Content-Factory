@@ -1,0 +1,8 @@
+[package]
+name = "factory-panel-server"
+version = "1.1.0"
+edition = "2021"
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread","macros","net","fs"] }
+reqwest = { version = "0.12", default-features = false, features = ["stream","rustls-tls"] }
