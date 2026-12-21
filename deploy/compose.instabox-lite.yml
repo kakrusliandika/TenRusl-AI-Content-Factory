@@ -1,0 +1,31 @@
+# Opt-in: scripts/prepare-instabox.sh creates these directories.
+# Existing custom compose.override.yml remains authoritative; do not migrate volumes silently.
+services:
+  api:
+    volumes:
+      - /data/tenrusl-factory/models:/models:ro
+  worker:
+    volumes:
+      - /data/tenrusl-factory/models:/models:ro
+volumes:
+  factory_data:
+    driver: local
+    driver_opts: {type: none, o: bind, device: /data/tenrusl-factory/runtime}
+  n8n_data:
+    driver: local
+    driver_opts: {type: none, o: bind, device: /data/tenrusl-factory/services/n8n}
+  router_data:
+    driver: local
+    driver_opts: {type: none, o: bind, device: /data/tenrusl-factory/9router}
+  freeapi_data:
+    driver: local
+    driver_opts: {type: none, o: bind, device: /data/tenrusl-factory/freellmapi}
+  searxng_config:
+    driver: local
+    driver_opts: {type: none, o: bind, device: /data/tenrusl-factory/services/searxng/config}
+  searxng_cache:
+    driver: local
+    driver_opts: {type: none, o: bind, device: /data/tenrusl-factory/services/searxng/cache}
+  ollama_data:
+    driver: local
+    driver_opts: {type: none, o: bind, device: /data/tenrusl-factory/services/ollama}

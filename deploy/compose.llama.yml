@@ -1,0 +1,22 @@
+services:
+  llama:
+    image: ghcr.io/ggml-org/llama.cpp:server-b10362@sha256:1b697dbc0982740ad1b31510e1435d3129b5683cafa5f6e5f8c30a099c55e5e1
+    restart: unless-stopped
+    init: true
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/tmp:size=64m]
+    environment:
+      HOME: /tmp
+    command: ["--host","0.0.0.0","--port","8080","--model","/models/qwen2.5-0.5b-instruct-q4_k_m.gguf","--alias","tenrusl-assistant","--ctx-size","2048","--threads","1","--parallel","1","--n-gpu-layers","0","--no-webui"]
+    volumes:
+      - ${FACTORY_MODELS_DIR:-./control-models}/assistant:/models:ro
+    networks: [ai_assist]
+    mem_limit: 1536m
+    cpus: 1.0
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}

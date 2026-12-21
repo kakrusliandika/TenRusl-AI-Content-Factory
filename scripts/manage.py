@@ -50,14 +50,9 @@ def docker_ready():
         raise SystemExit("Docker not ready. Linux: sudo systemctl start docker; check docker info and docker compose version. Windows/macOS: start Docker Desktop. Check socket permissions; do not chmod 666.") from None
 
 def compose(env,*args,**kw):
-    files=["-f","compose.yml"]
-    for use,f in [(env["FACTORY_DB"]=="postgres","postgres"),(env["FACTORY_DEPLOYMENT"]=="vps","vps"),(env.get("FACTORY_N8N")=="true","n8n"),(env.get("FACTORY_OLLAMA")=="true","ollama")]:
-        if use: files+=["-f",f"deploy/compose.{f}.yml"]
-    for key in ("9router","freellmapi"):
-        if env.get("FACTORY_"+key.upper())=="true": files += ["-f",f"deploy/compose.{key}.yml"]
-    # Don't let stale shell variables override project-owned secrets or settings.
-    clean={k:v for k,v in os.environ.items() if k not in env}
-    return run(["docker","compose","--env-file",str(ENV),*files,*args],env=clean,**kw)
+    from compose_config import args as compose_args
+    clean={k:v for k,v in os.environ.items() if k not in env and not k.startswith("COMPOSE_") and k not in ("DOCKER_HOST","DOCKER_CONTEXT")}
+    return run([*compose_args(env),*args],env=clean,**kw)
 
 def validate(e):
     if len(e.get("ADMIN_PASSWORD",""))<16 or len(e.get("DB_PASSWORD",""))<32: raise SystemExit("Invalid secrets. Generate .env using install.")
@@ -129,6 +124,9 @@ def main():
     i.add_argument("--port",type=int,default=8000)
     i.add_argument("--n8n",action="store_true")
     i.add_argument("--prepare-only",action="store_true")
+    i.add_argument("--check-only",action="store_true",help="Read-only VPS and Docker capacity check; no config creation")
+    i.add_argument("--skip-ai",action="store_true",help="Only core and host agent")
+    i.add_argument("--skip-host-agent",action="store_true",help="Core only; use manual host setup later")
     for n in ("start","stop","status","doctor","logs","credentials","upgrade","uninstall"): sub.add_parser(n)
     gc=sub.add_parser("gc");gc.add_argument("--apply",action="store_true")
     sub.add_parser("gateway-secrets")
@@ -136,16 +134,25 @@ def main():
     r=sub.add_parser("restore");r.add_argument("archive");r.add_argument("--confirm-fresh",required=True,action="store_true")
     a=p.parse_args()
     if a.cmd=="install":
+        if a.check_only:
+            from bootstrap import doctor,needs_build
+            try: doctor({},build=needs_build(),skip_host_agent=a.skip_host_agent,allow_existing=True)
+            except (RuntimeError,OSError,subprocess.SubprocessError) as ex: raise SystemExit("Preflight HOLD: "+(str(ex) if isinstance(ex,RuntimeError) else type(ex).__name__)) from None
+            print("PASS: minimum preflight gate; no changes.");return
+        if os.name=="posix" and platform.system()=="Linux" and os.geteuid()==0 and not a.skip_host_agent and not a.prepare_only:
+            raise SystemExit("Use a non-root trusted Docker operator; see docs/20-smart-installer.md")
         if not ENV.exists():
             if not 1024<=a.port<=65535: p.error("Port must be 1024..65535")
             e=read_env(ROOT/".env.example")
             values={k:secrets.token_hex(32) for k in ("ADMIN_PASSWORD","AUTOMATION_TOKEN","DB_PASSWORD","N8N_ENCRYPTION_KEY","ROUTER_PASSWORD","ROUTER_JWT","ROUTER_API_SECRET","FREEAPI_ENCRYPTION_KEY")}
             e.update(values)
-            e.update(FACTORY_PROFILE=a.profile,FACTORY_DB="sqlite" if a.profile=="lite" else "postgres",FACTORY_DEPLOYMENT=a.mode,FACTORY_DOMAIN=a.domain,COOKIE_SECURE="true" if a.mode=="vps" else "false",LOCAL_PORT=str(a.port),FACTORY_N8N="true" if a.n8n else "false",FFMPEG_THREADS="2" if a.profile!="standard" else "4",WORKER_CPUS="2" if a.profile!="standard" else "4",WORKER_MEMORY="2048m" if a.profile!="standard" else "4096m")
+            e.update(FACTORY_PROFILE=a.profile,FACTORY_DB="sqlite" if a.profile=="lite" else "postgres",FACTORY_DEPLOYMENT=a.mode,FACTORY_DOMAIN=a.domain,COOKIE_SECURE="true" if a.mode=="vps" else "false",LOCAL_PORT=str(a.port),FACTORY_N8N="true" if a.n8n else "false",FFMPEG_THREADS="1" if a.profile=="lite" else "2" if a.profile=="core" else "4",WORKER_CPUS="1" if a.profile=="lite" else "2" if a.profile=="core" else "4",WORKER_MEMORY="2048m" if a.profile!="standard" else "4096m")
             validate(e);write_env(e)
         else: print("Existing .env preserved. Edit configuration explicitly; no silent migration.")
     if not ENV.exists(): raise SystemExit("Run install first")
     e=read_env();validate(e)
+    if not (ROOT/"monitor.env").exists():
+        fd=os.open(ROOT/"monitor.env",os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600);os.close(fd)
     if a.cmd=="gateway-secrets":
         # Add missing values without rotating existing credentials.
         additions={k:secrets.token_hex(32) for k in ("ROUTER_PASSWORD","ROUTER_JWT","ROUTER_API_SECRET","FREEAPI_ENCRYPTION_KEY") if not e.get(k)}
@@ -155,10 +162,25 @@ def main():
                 f.write("\n"+"\n".join(f"{k}={v}" for k,v in additions.items())+"\n")
         print("Gateway secrets prepared; review image tags and enable flags explicitly.");return
     if a.cmd=="credentials":
-        print("Admin user:",e["ADMIN_USER"]);print("Admin password:",e["ADMIN_PASSWORD"]);return
+        print("Admin user:",e["ADMIN_USER"]);print("Bootstrap password:",e["ADMIN_PASSWORD"]);print("If rotated in panel, bootstrap password is no longer valid.");return
     if a.cmd=="install" and a.prepare_only: print("Generated configuration; keep .env private.");return
+    if a.cmd=="install":
+        from bootstrap import bootstrap
+        try: bootstrap(e,compose,a.skip_ai,a.skip_host_agent)
+        except (RuntimeError,OSError,subprocess.SubprocessError) as ex:
+            import sys
+            sys.path.insert(0,str(ROOT/"apps/backend/factory"))
+            from control_diagnostics import classify,RULES
+            code=classify(str(ex))
+            log_event("BOOTSTRAP_ERROR",code)
+            print("Diagnosis standar:",RULES[code][1])
+            raise SystemExit("Installer stopped safely: "+(str(ex) if isinstance(ex,RuntimeError) else type(ex).__name__)+"; see docs/20-smart-installer.md") from None
+        print("Dashboard:",("https://"+e["FACTORY_DOMAIN"]) if e["FACTORY_DEPLOYMENT"]=="vps" else "http://localhost:"+e["LOCAL_PORT"])
+        print("Control Center: /api/control/ui")
+        print("Retrieve bootstrap password privately: python3 scripts/manage.py credentials")
+        return
     docker_ready()
-    if a.cmd in ("install","start"):
+    if a.cmd=="start":
         compose(e,"config","--quiet")
         compose(e,"up","-d","--build","--wait")
         print("Dashboard:",("https://"+e["FACTORY_DOMAIN"]) if e["FACTORY_DEPLOYMENT"]=="vps" else "http://localhost:"+e["LOCAL_PORT"])

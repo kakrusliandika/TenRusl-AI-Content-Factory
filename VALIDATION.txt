@@ -1,0 +1,22 @@
+TenRusl AI Content Factory v1.2.0-rc.2 — Smart Installer
+Validation date: 2026-12-21
+Baseline: RC.1 Control Center source ZIP; no GitHub push or live Instabox changes.
+
+PASS: Python compileall (backend + scripts).
+PASS: JavaScript syntax (control.js).
+PASS: Bash syntax (install.sh / setup-control-agent.sh).
+PASS: Isolated --profile lite --prepare-only: .env + monitor.env mode 0600,
+      SQLite, FFMPEG_THREADS=1, WORKER_CPUS=1, FACTORY_LLAMA=false before provisioning.
+PASS: 16 unittest tests (includes 10 baseline, actual local FFmpeg rendering,
+      authenticated backup/restore, credential rotation, allowlisted host request,
+      6 new checks for AI diagnosis, authorization/CSRF, fallback, sanitized
+      context, Compose selection, network isolation and remote daemon rejection).
+WARN: Starlette TestClient deprecation warning from installed dependencies;
+      test behavior passed, dependency upgrade not undertaken in this release.
+
+Verified upstream metadata: llama.cpp image digest index (amd64/arm64/s390x),
+Qwen model revision + SHA256 from official Hugging Face model page.
+NOT RUN: Docker build/pull/up, actual systemd installation, actual model download
+and inference, Rust WASM rebuild, browser E2E, ARM64 hardware, live external
+account/OAuth, full VPS restart/restore. Docker/Cargo not available in audit host.
+No production certification. Staging deployment remains mandatory.

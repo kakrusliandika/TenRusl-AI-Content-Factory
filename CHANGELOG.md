@@ -6,3 +6,17 @@
 - Installer diagnostics and persistent sanitized host operation events; backup partial mode 0600, SHA256 output, restored session deletion.
 - 6 backend integration tests; docs and workflow status catalog.
 - V1.0 WASM binaries removed; rebuild required. Not a production certification. See VALIDATION.md.
+
+## 1.2.0-rc.1 — Control Center
+- Restricted host queue, progress/error modal, history and resource gates.
+- Service lifecycle and pinned model downloads; external integrations require review/configuration.
+- SQLite SQL/JSON snapshots, schedule and guarded restore, admin password rotation.
+- Reverify artifacts at consumption, fixed gateway monitor credential configuration.
+- Existing Rust production UI preserved; a lightweight same-origin HTML/CSS/JS extension. Rust rebuild and live deployment validation pending.
+
+## 1.2.0-rc.2 — Smart Installer + Local AI Troubleshooting
+- One-command Linux VPS preflight, core startup, systemd restricted agent and queued local assistant setup.
+- Pinned CPU llama.cpp, verified small Qwen GGUF, internal isolated network, no external inference.
+- Automatic advisory diagnosis in operation modal; bounded categorical context, rule-based fallback.
+- Icon-rich README/guide, deployment prerequisites per OS, explicit hold/upgrade procedure.
+- RC: deployment and real model inference still require staging validation.

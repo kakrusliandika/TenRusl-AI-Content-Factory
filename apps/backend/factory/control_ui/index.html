@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TenRusl · Control Center</title><link rel="stylesheet" href="/api/control/ui/control.css"><script type="module" src="/api/control/ui/control.js"></script></head>
+<body>
+<div class="layout">
+<aside>
+  <a class="brand" href="/"><span class="logo">T</span><span>TenRusl <small>AI Content Factory</small></span></a>
+  <nav aria-label="Control Center">
+    <button data-page="apps" class="active">Komponen & instalasi</button>
+    <button data-page="operations">Riwayat operasi</button>
+    <button data-page="backup">Backup & restore</button>
+    <button data-page="guide">📘 Panduan instalasi</button>
+    <button data-page="security">Keamanan akun</button>
+    <a href="/">← Panel produksi</a>
+  </nav>
+  <div class="aside-status"><span class="dot"></span><span id="agent-side">Memeriksa agen…</span></div>
+</aside>
+<main>
+  <header><div><p class="eyebrow">CONTROL CENTER</p><h1 id="page-title">Komponen & instalasi</h1></div><div class="actions"><button id="theme">Tema: sistem</button><button id="refresh">Refresh</button></div></header>
+  <div id="alert" role="status" hidden></div>
+  <section id="apps" class="page">
+    <div class="stats"><article><small>Agen host</small><strong id="agent">—</strong></article><article><small>Asisten AI</small><strong id="assistant">—</strong></article><article><small>Root tersedia</small><strong id="root">—</strong></article><article><small>Data tersedia</small><strong id="data">—</strong></article><article><small>Komponen terdeteksi</small><strong id="detected">—</strong></article></div>
+    <div class="card"><div class="section-head"><div><h2>App manager</h2><p class="muted">Instalasi berurutan dengan pemeriksaan storage. Ketersediaan runtime tidak sama dengan integrasi pipeline.</p></div><button id="batch" class="primary">Instal pilihan</button></div>
+      <div class="toolbar"><input type="search" id="search" placeholder="Cari komponen…" aria-label="Cari komponen"><select id="filter" aria-label="Filter kategori"><option value="">Semua kategori</option><option>AI & otomasi</option><option>Multimedia & riset</option><option>Storage & publikasi</option><option>Production hardening</option></select><select id="state-filter" aria-label="Filter status"><option value="">Semua status</option><option value="missing">Belum tersedia</option><option value="managed">Dapat dikelola</option><option value="available">Terdeteksi</option></select></div>
+      <div id="components" class="components"></div>
+    </div>
+  </section>
+  <section id="operations" class="page" hidden><div class="card"><div class="section-head"><div><h2>Riwayat operasi</h2><p class="muted">Log tahapan, penyebab error yang aman ditampilkan dan progres instalasi.</p></div><button id="refresh-ops">Refresh</button></div><div id="history"></div></div></section>
+  <section id="backup" class="page" hidden>
+    <div class="card"><div class="section-head"><div><h2>Backup database</h2><p class="muted">Snapshot logis SQLite dalam SQL dan JSON. Tidak termasuk file video, credential, atau data service eksternal.</p></div><button id="backup-now" class="primary">Backup sekarang</button></div>
+    <form id="schedule"><label>Backup otomatis<select id="hours"><option value="0">Nonaktif</option><option value="6">Setiap 6 jam</option><option value="12">Setiap 12 jam</option><option value="24">Setiap 24 jam</option><option value="48">Setiap 48 jam</option><option value="168">Setiap minggu</option></select></label><button type="submit">Simpan jadwal</button></form><p class="muted">7 snapshot otomatis terakhir disimpan. Snapshot manual dan pre-restore tidak dihapus otomatis.</p></div>
+    <div class="card"><h2>Snapshot tersedia</h2><div id="backups"></div></div>
+  </section>
+  <section id="security" class="page" hidden><div class="card narrow"><h2>Ganti password administrator</h2><p class="muted">Password baru minimal 16 karakter. Semua sesi panel akan dibatalkan setelah perubahan berhasil.</p><form id="password"><label>Password sekarang<input id="current" type="password" autocomplete="current-password" required maxlength="512"></label><label>Password baru<input id="new" type="password" autocomplete="new-password" required minlength="16" maxlength="512"></label><label>Konfirmasi password baru<input id="repeat" type="password" autocomplete="new-password" required minlength="16" maxlength="512"></label><button type="submit" class="primary">Ganti password</button></form></div></section>
+  <section id="guide" class="page" hidden><div class="card"><h2>🚀 Instalasi VPS & AI lokal</h2><p>Jalankan dari direktori repository sebagai operator Docker non-root:</p><pre class="console">bash install.sh --profile lite</pre><p>🧰 Siapkan Python 3, Docker Engine dan Compose; installer memeriksa kapasitas, memasang agen host dan mencoba model lokal bila cukup. Jika tertahan, aplikasi inti tetap dapat digunakan.</p><p>🔒 Akses lewat SSH tunnel. Gunakan password yang diambil secara privat; jangan masukkan kunci API ke log.</p><p>🧠 Saat operasi gagal, modal menampilkan diagnosis standar dan, jika siap, penjelasan AI lokal. Tidak ada aksi shell otomatis.</p><p>📦 Panduan lengkap tersedia di <a href="/api/control/guide">Panduan Smart Installer</a> dan <code>docs/20-smart-installer.md</code>.</p></div></section>
+  <footer>TenRusl · Control Center 1.2.0 RC.2 · Local-first</footer>
+</main>
+</div>
+<dialog id="modal" aria-labelledby="modal-title"><div class="modal-head"><div><h2 id="modal-title">Operasi</h2><p id="modal-desc" class="muted"></p></div><button id="close" aria-label="Tutup modal">×</button></div><div id="modal-body"></div><div id="modal-actions" class="actions"></div></dialog>
+</body></html>

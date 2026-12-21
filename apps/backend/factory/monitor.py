@@ -16,7 +16,7 @@ HTTP={
  "llama":("","http://localhost:8081"),
  "voicebox":("","http://localhost:17600"),
  "comfyui":("","http://localhost:8188"),
- "searxng":("","http://localhost:8888"),
+ "searxng":("http://searxng:8080/healthz","http://localhost:8888"),
  "novnc":("","http://localhost:1996"),
  "redis":("",""),"postiz":("",""),"r2":("",""),"drive":("",""),
  "workers":("",""),"youtube":("",""),"facebook":("",""),"instagram":("",""),
@@ -28,9 +28,16 @@ def valid_url(url):
         p=urlsplit(url)
         return p.scheme in ("http","https") and bool(p.hostname) and not p.username and not p.password and not p.fragment and not p.query
     except ValueError: return False
-def probe(key):
+def probe(key,force_default=False):
     default,link=HTTP[key]
     url=env(key,"URL") or (default if os.getenv("FACTORY_"+key.upper(),"false")=="true" else "")
+    # Agent state is read-only, service names and probe URLs remain fixed.
+    if not url and default:
+        try:
+            a=json.loads((Path(os.getenv("FACTORY_CONTROL_SPOOL","/control"))/"status"/"agent.json").read_text())
+            if time.time()-a["updated"]<45 and a["services"].get(key) in ("HEALTHY","RUNNING","UNHEALTHY"): url=default
+        except (OSError,ValueError,KeyError,TypeError): pass
+    if force_default: url=default
     link=env(key,"DASHBOARD") or link
     if not valid_url(link): link=""
     result={"id":key,"status":"NOT_CONFIGURED","detail":"Set operator environment; no request sent","dashboard":link,"latency_ms":None,"checked":db.now()}
@@ -40,7 +47,11 @@ def probe(key):
     start=time.monotonic()
     try:
         with httpx.Client(timeout=httpx.Timeout(4),follow_redirects=False,trust_env=False) as client:
-            token=env(key,"TOKEN")
+            from . import control_secrets
+            saved=control_secrets.token(key)
+            token=saved if saved is not None else env(key,"TOKEN")
+            # New via-panel credentials only go to the fixed internal gateway.
+            if saved is not None and url!=default: token=""
             with client.stream("GET",url,headers={"Authorization":"Bearer "+token} if token else {}) as response:
                 code=response.status_code
                 # A successful response proves reachability, not functional inference.
@@ -58,10 +69,10 @@ def snapshot():
     for key,cmd in {"ffmpeg":"ffmpeg","ffprobe":"ffprobe","piper":"piper","rclone":"rclone","git":"git","gh":"gh","docker":"docker","tts":"espeak-ng"}.items():
         rows.append(runtime(key, bool(shutil.which(cmd)), "Executable visible inside API runtime only"))
     for key,mod in {"python":"sys","fastapi":"fastapi","pydantic":"pydantic","pillow":"PIL","whisper":"faster_whisper","pydantic_ai":"pydantic_ai","trafilatura":"trafilatura","playwright":"playwright","opencv":"cv2","pysubs2":"pysubs2"}.items():
-        rows.append(runtime(key, importlib.util.find_spec(mod) is not None,"Python module visible inside API runtime"))
+        rows.append(runtime(key, importlib.util.find_spec(mod) is not None,"Python module visible inside API runtime (not functional test)"))
     with db.tx(True) as d:
         d.execute("SELECT 1")
-        rows.append(runtime("database",True,"Database SELECT 1 succeeded"))
+        rows.append(runtime("database",True,("PostgreSQL" if db.POSTGRES else "SQLite")+" SELECT 1 succeeded"))
         rows.append(runtime("api",True,"API monitor running"))
         active=d.execute("SELECT COUNT(*) AS n FROM workers WHERE updated>=?",(db.now()-c.LEASE,)).fetchone()["n"]
         rows.append(runtime("worker",active>0,f"{active} fresh heartbeat(s)"))

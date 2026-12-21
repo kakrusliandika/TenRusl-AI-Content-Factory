@@ -1,0 +1,27 @@
+services:
+  searxng:
+    image: ${SEARXNG_IMAGE:?Set reviewed SearXNG image digest}
+    restart: unless-stopped
+    ports: ["127.0.0.1:8888:8080"]
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?Generate SearXNG secret}
+      SEARXNG_BASE_URL: http://localhost:8888/
+    volumes:
+      - searxng_config:/etc/searxng
+      - searxng_cache:/var/cache/searxng
+    networks: [factory]
+    mem_limit: 512m
+    cpus: 0.5
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    healthcheck:
+      test: ["CMD","wget","-q","-O","/dev/null","http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+volumes:
+  searxng_config:
+  searxng_cache:

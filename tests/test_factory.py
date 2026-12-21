@@ -93,6 +93,9 @@ class FactoryTest(unittest.TestCase):
             with self.assertRaises(ValueError): youtube.upload(ident,"landscape","mock-token",cl)
         r=self.client.get(url).json()
         self.assertEqual(next(x for x in r["publications"] if x["platform"]=="youtube")["state"],"API_PRIVATE_UPLOADED")
+        path=config.DATA/"artifacts"/r["artifact"]/"landscape.mp4"
+        with path.open("ab") as f: f.write(b"tampered")
+        self.assertEqual(self.client.get(url+"/export/youtube").status_code,409)
     def test_schedule_and_model_validation(self):
         self.login()
         ident=self.create().json()["id"]

@@ -49,7 +49,7 @@
   },
   {
     "number": 9,
-    "name": "PostgreSQL",
+    "name": "Database (SQLite / PostgreSQL)",
     "purpose": "Database",
     "probe": "database"
   },
@@ -205,7 +205,7 @@
   },
   {
     "number": 35,
-    "name": "Pillow + OpenCV",
+    "name": "Pillow (OpenCV separate in App Manager)",
     "purpose": "Image processing",
     "probe": "pillow"
   },

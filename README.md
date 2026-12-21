@@ -1,8 +1,10 @@
-# 🚀 TenRusl AI Content Factory — Rust Control Panel v1.1.0
-Self-hosted content production workbench, local-first, CPU-first, Docker-first. Antarmuka web disusun dalam **Rust + WebAssembly (web-sys)**; Axum/Rust melayani panel dan meneruskan API secara same-origin. Tidak ada React, TypeScript, Node.js, atau file HTML frontend yang dipelihara. Browser tetap menerima bootstrap HTML dan binding JavaScript yang dihasilkan/disajikan otomatis untuk memuat WASM. Backend job/AI/media menggunakan Python/FastAPI; FFmpeg untuk render.
+# 🚀 TenRusl AI Content Factory — Smart Installer v1.2.0-rc.2
+Self-hosted content production workbench, local-first, CPU-first, Docker-first. Antarmuka web disusun dalam **Rust + WebAssembly (web-sys)**; Axum/Rust melayani panel dan meneruskan API secara same-origin. Panel produksi tidak memerlukan React, TypeScript atau Node.js. Control Center memakai HTML/CSS/JavaScript ringan. Browser tetap menerima bootstrap HTML dan binding JavaScript yang dihasilkan/disajikan otomatis untuk memuat WASM. Backend job/AI/media menggunakan Python/FastAPI; FFmpeg untuk render.
 
-## v1.1.0 Control Center
-Baca [panduan Control Center](docs/13-control-center.md) untuk monitor, gateway opt-in, instalasi bertahap, log dan maintenance. ZIP berisi source: Docker akan membangun WASM baru. Tidak ada binary v1.0 yang disamarkan sebagai UI baru.
+## 🧠 Smart Installer & Control Center
+Setelah prasyarat Docker + Python tersedia, jalankan `bash install.sh --profile lite` sebagai operator non-root. Installer memeriksa resource, menyiapkan core, agen host melalui systemd, dan AI troubleshooting lokal jika kapasitas memenuhi gate.
+
+**[📘 Panduan instalasi lengkap semua VPS](docs/20-smart-installer.md)** · [panduan Control Center](docs/13-control-center.md) untuk monitor, gateway opt-in, instalasi bertahap, log dan maintenance. ZIP berisi source: Docker akan membangun WASM baru. Tidak ada binary v1.0 yang disamarkan sebagai UI baru.
 
 ## Status rilis
 Ini adalah **fondasi fungsional / release candidate**, bukan sertifikasi production semua OS/provider. Pipeline offline membuat draft (atau naskah sendiri), review, video tipografi 16:9 dan 9:16, audio espeak-ng opsional, SRT, QC FFprobe, approval, ekspor enam platform serta catatan publikasi. AI lokal Ollama dan n8n opsional; upload YouTube private melalui CLI resmi (perlu OAuth dan persetujuan, tidak diuji dengan akun riil). Facebook/Instagram/Threads/TikTok/SnackVideo hanya manual export. Stock media otomatis, voice cloning, generasi gambar, R2, dashboard manajemen server remote, RBAC multi-user, statistik token provider eksternal, full 20 n8n workflows dan API publisher lainnya **belum diimplementasikan**. Jangan gunakan produksi publik sebelum checklist docs/18-testing.md lulus.
@@ -18,7 +20,7 @@ Ini adalah **fondasi fungsional / release candidate**, bukan sertifikasi product
 3. Buka http://localhost:8000. Login dengan password random yang dibuat di .env. Jangan bagikan .env atau hasil credentials.
 4. Buat proyek, isi brief dan sumber, opsional naskah/prompt. Tunggu draft, edit naskah, setujui rendering, periksa video + subtitle + QC, centang review, setujui dan ekspor.
 5. Lihat status `python3 scripts/manage.py status`, log `python3 scripts/manage.py logs`. Hentikan `python3 scripts/manage.py stop`.
-Windows PowerShell: ` .\install.ps1 --profile lite `, lalu `py -3 scripts/manage.py credentials`. Docker Desktop harus berjalan dalam mode Linux container.
+Windows PowerShell (core-only): ` .\install.ps1 --profile lite --skip-host-agent --skip-ai `, lalu `py -3 scripts/manage.py credentials`. Docker Desktop harus berjalan dalam mode Linux container.
 
 ## Profil
 | Profile | DB | Worker | RAM host estimasi | Disk kosong estimasi |
@@ -42,4 +44,9 @@ Build Rust dua target dan cache Docker memerlukan ruang/peak RAM lebih dari runt
 - [Backup, upgrade, restore](docs/10-maintenance.md)
 - [Troubleshooting](docs/11-troubleshooting.md)
 - [Development & tests](docs/18-testing.md)
-- [Laporan validasi](VALIDATION.md)
+- [Laporan validasi](VALIDATION.txt)
+
+## Control Center 1.2.0 RC
+
+Open /api/control/ui after sign-in (also linked in updated Rust source).
+Read [operator guide](docs/19-control-center-upgrade.md) and [audit](AUDIT-AND-VALIDATION.md). This is a release candidate, not a production overwrite package.

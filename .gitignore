@@ -24,3 +24,8 @@ data-dev/
 
 monitor.env
 logs/manager.jsonl
+
+control-spool/
+.control-agent.lock
+
+control-models/

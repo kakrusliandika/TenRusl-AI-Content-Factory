@@ -1,6 +1,6 @@
 import contextlib
 import asyncio
-from . import monitor, artifacts
+from . import monitor, artifacts, control_api
 import hashlib
 import json
 import secrets
@@ -23,12 +23,16 @@ async def lifespan(app):
         raise RuntimeError("AUTOMATION_TOKEN must contain at least 32 characters")
     db.init()
     task=asyncio.create_task(monitor.loop())
+    backup_task=asyncio.create_task(control_api.backup_loop())
     try: yield
     finally:
+        backup_task.cancel()
+        with contextlib.suppress(asyncio.CancelledError): await backup_task
         task.cancel()
         with contextlib.suppress(asyncio.CancelledError): await task
 
-app=FastAPI(title="TenRusl AI Content Factory",version="1.1.0",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
+app=FastAPI(title="TenRusl AI Content Factory",version="1.2.0-rc.2",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
+app.include_router(control_api.router)
 Admin=Annotated[str,Depends(auth.require_admin)]
 Submit=Annotated[str,Depends(auth.require_submit)]
 
@@ -72,7 +76,7 @@ def logout(request:Request,response:Response,_:Admin):
 
 @app.get("/api/me")
 def me(_:Admin):
-    return {"username":c.ADMIN_USER,"version":"1.1.0"}
+    return {"username":c.ADMIN_USER,"version":"1.2.0-rc.2"}
 
 @app.get("/api/openapi")
 def schema(_:Admin):
@@ -189,6 +193,7 @@ def retry(ident:str,_:Admin):
 ALLOWED={"landscape.mp4","vertical.mp4","subtitles.srt","script.txt","quality.json"}
 def artifact(row,name):
     if name not in ALLOWED or not row["artifact"]: raise HTTPException(404,"Artifact unavailable")
+    if not artifacts.verify(row["artifact"]): raise HTTPException(409,"Artifact integrity check failed")
     root=(c.DATA/"artifacts").resolve()
     path=(root/row["artifact"]/name).resolve()
     if not path.is_relative_to(root) or not path.is_file(): raise HTTPException(404,"Artifact unavailable")

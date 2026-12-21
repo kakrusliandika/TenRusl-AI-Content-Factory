@@ -604,6 +604,7 @@ fn render(s: &State) {
             if s.page == id { "active" } else { "" },
         );
     }
+    link(&nav, tr(s, "Control Center · Instalasi", "Control Center · Install"), "/api/control/ui", "button");
     let online = arr(&s.system, "workers")
         .iter()
         .filter(|w| w["online"].as_bool() == Some(true))
@@ -808,7 +809,7 @@ fn render(s: &State) {
         &main,
         "footer",
         "",
-        "TenRusl AI Content Factory • Rust WASM v1.1.0",
+        "TenRusl AI Content Factory • Rust WASM v1.2.0 RC.2",
     );
 }
 async fn api(path: &str, method: &str, body: Option<Value>) -> Result<Value, String> {

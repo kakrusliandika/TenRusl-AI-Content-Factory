@@ -1,0 +1,6 @@
+# Operator-reviewed, full hash-locked transitive wheel requirements for Python 3.12 / linux amd64.
+# Copy a validated lock to requirements.extended.lock; the empty template is not a valid install plan.
+# Suggested capability packages: pydantic-ai-slim, piper-tts, faster-whisper,
+# opencv-python-headless, pysubs2, trafilatura, feedparser.
+# Preserve requirements.lock compatibility (remove [binary] extras for constraints).
+# Do not use floating versions, source distributions, URLs, or unreviewed dependency hashes.

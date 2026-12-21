@@ -1,0 +1,295 @@
+[
+  {
+    "id": "n8n",
+    "name": "n8n",
+    "group": "AI & otomasi",
+    "kind": "service",
+    "budget_mib": 1900,
+    "ram_mib": 1024,
+    "note": "Orkestrasi Community; workflow harus direview sebelum aktivasi."
+  },
+  {
+    "id": "9router",
+    "name": "9Router",
+    "group": "AI & otomasi",
+    "kind": "service",
+    "budget_mib": 700,
+    "ram_mib": 768,
+    "note": "Monitoring gateway saja. Tidak ada fallback berbayar."
+  },
+  {
+    "id": "freellmapi",
+    "name": "FreeLLMAPI",
+    "group": "AI & otomasi",
+    "kind": "service",
+    "budget_mib": 500,
+    "ram_mib": 512,
+    "note": "Monitoring gateway saja."
+  },
+  {
+    "id": "ollama",
+    "name": "Ollama",
+    "group": "AI & otomasi",
+    "kind": "service",
+    "budget_mib": 7500,
+    "ram_mib": 3072,
+    "note": "Berat; perlu image digest dan model lokal yang diset operator. Tidak diinstal massal."
+  },
+  {
+    "id": "llama",
+    "name": "AI Troubleshooter · llama.cpp",
+    "group": "AI & otomasi",
+    "kind": "service",
+    "note": "Qwen 0.5B Q4_K_M lokal; diagnosis instalasi, bukan eksekusi shell atau pipeline konten. Model otomatis diverifikasi.",
+    "budget_mib": 1500,
+    "ram_mib": 1536
+  },
+  {
+    "id": "pydantic_ai",
+    "name": "Pydantic AI",
+    "group": "AI & otomasi",
+    "kind": "runtime",
+    "note": "Import runtime saja; belum menjadi adapter pipeline."
+  },
+  {
+    "id": "policy",
+    "name": "Free Token Policy",
+    "group": "AI & otomasi",
+    "kind": "builtin",
+    "note": "LOCAL_ONLY; external inference dilarang."
+  },
+  {
+    "id": "piper",
+    "name": "Piper TTS",
+    "group": "Multimedia & riset",
+    "kind": "runtime",
+    "note": "Butuh voice ONNX + config terverifikasi."
+  },
+  {
+    "id": "whisper",
+    "name": "Faster Whisper",
+    "group": "Multimedia & riset",
+    "kind": "runtime",
+    "note": "Butuh model lokal; import bukan bukti transkripsi."
+  },
+  {
+    "id": "silero",
+    "name": "Silero VAD",
+    "group": "Multimedia & riset",
+    "kind": "runtime",
+    "note": "Model bundled Faster Whisper perlu pengujian."
+  },
+  {
+    "id": "voicebox",
+    "name": "Voicebox",
+    "group": "Multimedia & riset",
+    "kind": "planned",
+    "note": "Berat; CPU/GPU, model dan lisensi harus direview."
+  },
+  {
+    "id": "opencv",
+    "name": "OpenCV",
+    "group": "Multimedia & riset",
+    "kind": "runtime",
+    "note": "Library vision CPU; bukan pengganti pipeline."
+  },
+  {
+    "id": "pysubs2",
+    "name": "pysubs2",
+    "group": "Multimedia & riset",
+    "kind": "runtime",
+    "note": "Library subtitle."
+  },
+  {
+    "id": "libass",
+    "name": "libass",
+    "group": "Multimedia & riset",
+    "kind": "runtime",
+    "note": "Filter subtitles FFmpeg."
+  },
+  {
+    "id": "trafilatura",
+    "name": "Trafilatura",
+    "group": "Multimedia & riset",
+    "kind": "runtime",
+    "note": "Ekstraksi teks artikel."
+  },
+  {
+    "id": "rss",
+    "name": "RSS / feedparser",
+    "group": "Multimedia & riset",
+    "kind": "runtime",
+    "note": "Parser feed; sumber harus dikurasi."
+  },
+  {
+    "id": "searxng",
+    "name": "SearXNG",
+    "group": "Multimedia & riset",
+    "kind": "service",
+    "budget_mib": 600,
+    "ram_mib": 512,
+    "note": "Metasearch privat; tidak ada jaminan upstream tersedia."
+  },
+  {
+    "id": "stock",
+    "name": "Stock media",
+    "group": "Multimedia & riset",
+    "kind": "external",
+    "note": "Pexels/Pixabay/Wikimedia; kunci, lisensi dan atribusi."
+  },
+  {
+    "id": "comfyui",
+    "name": "ComfyUI",
+    "group": "Multimedia & riset",
+    "kind": "planned",
+    "note": "Ditahan pada Instabox CPU-only; model dan runtime besar."
+  },
+  {
+    "id": "rclone",
+    "name": "Rclone",
+    "group": "Storage & publikasi",
+    "kind": "host",
+    "note": "Deteksi host; remote harus dikonfigurasi operator."
+  },
+  {
+    "id": "drive",
+    "name": "Google Drive",
+    "group": "Storage & publikasi",
+    "kind": "external",
+    "note": "OAuth dan kuota akun diperlukan."
+  },
+  {
+    "id": "r2",
+    "name": "Cloudflare R2",
+    "group": "Storage & publikasi",
+    "kind": "external",
+    "note": "Bucket, scoped token, verifikasi kuota; tidak mengaktifkan billing."
+  },
+  {
+    "id": "workers",
+    "name": "Cloudflare Workers",
+    "group": "Storage & publikasi",
+    "kind": "external",
+    "note": "Deploy/account token dan quota review."
+  },
+  {
+    "id": "youtube",
+    "name": "YouTube",
+    "group": "Storage & publikasi",
+    "kind": "external",
+    "note": "Manual export tersedia; upload private via CLI dengan OAuth."
+  },
+  {
+    "id": "facebook",
+    "name": "Facebook",
+    "group": "Storage & publikasi",
+    "kind": "external",
+    "note": "Manual export; perlu Meta App dan izin."
+  },
+  {
+    "id": "instagram",
+    "name": "Instagram",
+    "group": "Storage & publikasi",
+    "kind": "external",
+    "note": "Manual export; perlu Meta App dan izin."
+  },
+  {
+    "id": "threads",
+    "name": "Threads",
+    "group": "Storage & publikasi",
+    "kind": "external",
+    "note": "Manual export; perlu Meta App dan izin."
+  },
+  {
+    "id": "tiktok",
+    "name": "TikTok",
+    "group": "Storage & publikasi",
+    "kind": "external",
+    "note": "Manual export; perlu app approval dan akun."
+  },
+  {
+    "id": "snackvideo",
+    "name": "SnackVideo",
+    "group": "Storage & publikasi",
+    "kind": "builtin",
+    "note": "Manual export, bukan API upload."
+  },
+  {
+    "id": "postiz",
+    "name": "Postiz",
+    "group": "Storage & publikasi",
+    "kind": "planned",
+    "note": "Memerlukan database/cache dan resource tambahan."
+  },
+  {
+    "id": "analytics",
+    "name": "Analytics",
+    "group": "Storage & publikasi",
+    "kind": "external",
+    "note": "Perlu OAuth platform; belum mengimpor metrik."
+  },
+  {
+    "id": "redis",
+    "name": "Redis",
+    "group": "Storage & publikasi",
+    "kind": "planned",
+    "note": "Tidak diperlukan untuk SQLite lite."
+  },
+  {
+    "id": "novnc",
+    "name": "noVNC",
+    "group": "Storage & publikasi",
+    "kind": "planned",
+    "note": "Akses desktop terpisah; tidak diperlukan untuk factory lite."
+  },
+  {
+    "id": "git",
+    "name": "Git / GitHub CLI",
+    "group": "Production hardening",
+    "kind": "host",
+    "note": "Deteksi host, bukan Docker API."
+  },
+  {
+    "id": "docker",
+    "name": "Docker / Compose",
+    "group": "Production hardening",
+    "kind": "host",
+    "note": "Deteksi agen host."
+  },
+  {
+    "id": "model-piper",
+    "name": "Piper voice Indonesia",
+    "group": "Multimedia & riset",
+    "kind": "model",
+    "budget_mib": 101,
+    "ram_mib": 0,
+    "note": "Download ONNX + JSON revision-pinned; verifikasi LFS SHA256/Git blob SHA1."
+  },
+  {
+    "id": "model-whisper",
+    "name": "Whisper Base model",
+    "group": "Multimedia & riset",
+    "kind": "model",
+    "budget_mib": 213,
+    "ram_mib": 0,
+    "note": "Download CTranslate2 model lokal yang diverifikasi."
+  },
+  {
+    "id": "model-llama",
+    "name": "Qwen 2.5 1.5B GGUF",
+    "group": "AI & otomasi",
+    "kind": "model",
+    "budget_mib": 1200,
+    "ram_mib": 0,
+    "note": "Download model Q4_K_M ke data. llama.cpp runtime belum terintegrasi."
+  },
+  {
+    "id": "tools-pack",
+    "name": "Extended Python runtime pack",
+    "group": "Multimedia & riset",
+    "kind": "build",
+    "budget_mib": 2800,
+    "ram_mib": 1536,
+    "note": "Build image tambahan memakai requirements.extended.lock yang direview; aktivasi backend/worker membutuhkan maintenance window."
+  }
+]

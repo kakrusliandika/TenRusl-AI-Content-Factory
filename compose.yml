@@ -1,6 +1,6 @@
 name: tenrusl-factory
 x-common: &common
-  image: tenrusl-content-factory:1.1.0
+  image: tenrusl-content-factory:1.2.0-rc.2
   build: .
   init: true
   restart: unless-stopped
@@ -19,15 +19,23 @@ x-common: &common
     OLLAMA_MODEL: ${OLLAMA_MODEL:-}
     OLLAMA_URL: http://ollama:11434
   networks: [factory]
+  pids_limit: 128
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
 services:
   api:
     <<: *common
     env_file: [./monitor.env]
+    networks: [factory, ai_assist]
     volumes:
       - factory_data:/data
       - ./logs:/host-logs:ro
+      - ./control-spool:/control
+
     environment:
       <<: *base-env
+      FACTORY_SEARXNG: ${FACTORY_SEARXNG:-false}
       FACTORY_N8N: ${FACTORY_N8N:-false}
       FACTORY_9ROUTER: ${FACTORY_9ROUTER:-false}
       FACTORY_FREELLMAPI: ${FACTORY_FREELLMAPI:-false}
@@ -42,9 +50,10 @@ services:
       timeout: 5s
       retries: 6
       start_period: 20s
+    cpus: 0.5
     mem_limit: 512m
   panel:
-    image: tenrusl-rust-panel:1.1.0
+    image: tenrusl-rust-panel:1.2.0-rc.2
     build:
       context: .
       dockerfile: apps/panel/Dockerfile
@@ -64,6 +73,11 @@ services:
       interval: 15s
       timeout: 5s
       retries: 6
+    cpus: 0.25
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
     mem_limit: 256m
   worker:
     <<: *common
@@ -77,4 +91,6 @@ services:
 volumes:
   factory_data:
 networks:
+  ai_assist:
+    internal: true
   factory:

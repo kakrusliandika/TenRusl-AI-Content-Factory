@@ -3,7 +3,7 @@ import argparse
 import os
 from urllib.parse import urlparse
 import httpx
-from . import db, config as c
+from . import db, artifacts, config as c
 
 def upload(ident,variant,access_token,client):
     if variant not in ("landscape","vertical") or not access_token: raise ValueError("Missing token or invalid variant")
@@ -13,6 +13,7 @@ def upload(ident,variant,access_token,client):
         row=d.execute("SELECT * FROM jobs WHERE id=?",(ident,)).fetchone()
         if not row or row["state"]!="APPROVED" or not row["artifact"] or (row["scheduled"] and row["scheduled"]>db.now()):
             raise ValueError("Approved, due job required")
+        if not artifacts.verify(row["artifact"]): raise ValueError("Artifact integrity check failed")
         root=(c.DATA/"artifacts").resolve()
         path=(root/row["artifact"]/(variant+".mp4")).resolve()
         if not path.is_relative_to(root) or not path.is_file(): raise ValueError("Missing artifact")

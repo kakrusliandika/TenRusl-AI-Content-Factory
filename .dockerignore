@@ -16,3 +16,8 @@ backups
 
 monitor.env
 logs
+
+control-spool/
+.control-agent.lock
+
+control-models/

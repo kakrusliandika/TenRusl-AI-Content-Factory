@@ -10,6 +10,31 @@ def digest(t):
 def verify_password(password, expected):
     return hmac.compare_digest(digest(password), digest(expected))
 
+def password_hash(password):
+    salt=secrets.token_hex(16)
+    hashed=hashlib.pbkdf2_hmac("sha256",password.encode(),bytes.fromhex(salt),600000).hex()
+    return salt+":"+hashed
+
+def admin_password_ok(d,password):
+    row=d.execute("SELECT value FROM settings WHERE key='admin_password_hash'").fetchone()
+    if not row: return verify_password(password,c.ADMIN_PASSWORD)
+    salt,expected=row["value"].split(":")
+    actual=hashlib.pbkdf2_hmac("sha256",password.encode(),bytes.fromhex(salt),600000).hex()
+    return hmac.compare_digest(actual,expected)
+
+def change_password(old,new,session):
+    with db.tx(True) as d:
+        if db.POSTGRES:
+            d.execute("SELECT value FROM settings WHERE key='schema' FOR UPDATE")
+        # Revalidate session inside the rotation transaction.
+        row=d.execute("SELECT expires FROM sessions WHERE digest=?",(session_digest(session),)).fetchone()
+        if not row or row["expires"]<=db.now(): raise HTTPException(401,"Session expired")
+        if not admin_password_ok(d,old): raise HTTPException(403,"Password lama salah")
+        if len(new)<16 or new==old: raise HTTPException(422,"Password baru minimal 16 karakter dan berbeda")
+        d.execute("INSERT INTO settings VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",("admin_password_hash",password_hash(new)))
+        d.execute("DELETE FROM sessions")
+        db.event(d,"PASSWORD_ROTATED","All admin sessions revoked")
+
 def session_digest(token):
     return hmac.new(c.ADMIN_PASSWORD.encode(),token.encode(),hashlib.sha256).hexdigest()
 
@@ -34,6 +59,7 @@ def require_submit(request: Request):
 def login(username,password):
     # Global limit is intentionally durable across processes; protects against spoofed proxy IPs.
     with db.tx(True) as d:
+        if db.POSTGRES: d.execute("SELECT value FROM settings WHERE key='schema' FOR UPDATE")
         d.execute("INSERT INTO auth_limits VALUES(?,?,?) ON CONFLICT(key) DO NOTHING",("admin",0,0))
         if db.POSTGRES:
             d.execute("SELECT key FROM auth_limits WHERE key='admin' FOR UPDATE")
@@ -42,7 +68,7 @@ def login(username,password):
         count=row["attempts"] if row["until_at"]>n else 0
         if count>=10:
             return None,429
-        if not (verify_password(username,c.ADMIN_USER) and verify_password(password,c.ADMIN_PASSWORD)):
+        if not (verify_password(username,c.ADMIN_USER) and admin_password_ok(d,password)):
             d.execute("UPDATE auth_limits SET attempts=?,until_at=? WHERE key='admin'",(count+1,n+300))
             return None,401
         token=secrets.token_urlsafe(32)

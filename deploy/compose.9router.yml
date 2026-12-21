@@ -11,6 +11,17 @@ services:
       API_KEY_SECRET: ${ROUTER_API_SECRET:?Generate router secret}
     volumes: [router_data:/app/data]
     networks: [factory]
-    mem_limit: 1024m
+    mem_limit: 768m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    pids_limit: 256
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:20128/',{redirect:'manual'}).then(r=>process.exit(r.ok||r.status===307?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
 volumes:
   router_data:

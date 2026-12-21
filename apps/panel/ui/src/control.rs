@@ -3,6 +3,7 @@ use super::*;
 pub(super) fn services(p: &Element,s: &State) {
     let c=node(p,"section","card","");
     node(&c,"h2","","Service registry · live probes");
+    link(&c,"Buka Control Center / App Manager","/api/control/ui","button primary");
     node(&c,"p","muted","Reachable is not functional verification. Optional services must be configured by the operator.");
     button(&c,"Refresh status","refresh","","");
     let rows=arr(&s.monitor,"services");
