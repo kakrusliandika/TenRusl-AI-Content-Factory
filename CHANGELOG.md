@@ -20,3 +20,10 @@
 - Automatic advisory diagnosis in operation modal; bounded categorical context, rule-based fallback.
 - Icon-rich README/guide, deployment prerequisites per OS, explicit hold/upgrade procedure.
 - RC: deployment and real model inference still require staging validation.
+
+## 1.2.0-rc.3 — Flat Vector Control Center + Operation Reliability
+- Consistent blue/lavender/mint flat-vector UI across Rust production pages and App Manager; original local SVG; no CDN or framework additions.
+- Grouped component catalog with counts, storage/resource cards, navigational deep links, batch selection capped at eight, redesigned SQL/JSON backup/restore, security, documentation and operation history.
+- Stage progress, bounded retry on missing operation status, resumption without duplicate submission, safe log preservation, failed/interrupted diagnostics.
+- Host/API spool handoff: private directory traversal, no-secret readable request mode, status before unlink, stable rejection history and queued operation history.
+- New API and JS transition regression tests; browser and Rust build are required release gates, not yet executed locally. Generated outdated WASM binaries omitted.

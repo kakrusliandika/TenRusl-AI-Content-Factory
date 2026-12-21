@@ -20,6 +20,11 @@ with tempfile.TemporaryDirectory() as temp:
             assert resp.ok
             page.goto("http://127.0.0.1:18767/api/control/ui")
             page.get_by_role("heading",name="n8n",exact=True).wait_for()
+            assert page.locator(".component-group").count() >= 4
+            for width in (1440,1024,768,390,320):
+                page.set_viewport_size({"width":width,"height":900})
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+            page.set_viewport_size({"width":1440,"height":900})
             page.locator("#search").fill("n8n")
             assert page.locator(".component").count()==1
             page.get_by_role("button",name="Instal",exact=True).click()
@@ -29,8 +34,21 @@ with tempfile.TemporaryDirectory() as temp:
                 if requests:break
                 time.sleep(.1)
             ident=requests[0].stem
+            page.get_by_text("Dalam antrean",exact=True).wait_for(timeout=15000)
             (spool/"status"/(ident+".json")).write_text(json.dumps({"id":ident,"service":"n8n","action":"install","state":"FAILED","progress":15,"logs":[{"time":int(time.time()),"message":"Storage gate test"}]}))
+            requests[0].unlink()
             page.get_by_text("Storage gate test",exact=False).wait_for()
+            assert page.locator("progress").get_attribute("value")=="15"
+            page.get_by_text("Asisten troubleshooting",exact=False).wait_for()
+            page.get_by_role("button",name="Tutup modal").click()
+            page.locator("#search").fill("n8n")
+            page.get_by_role("button",name="Instal",exact=True).click()
+            page.get_by_role("button",name="Jalankan",exact=True).click()
+            page.get_by_text("Dalam antrean",exact=True).wait_for(timeout=15000)
+            pending=list((spool/"requests").glob("*.json"));assert len(pending)==1
+            pending[0].unlink()
+            page.get_by_role("button",name="Lanjut pantau").wait_for(timeout=15000)
+            assert not list((spool/"requests").glob("*.json"))
             page.get_by_role("button",name="Tutup modal").click()
             page.get_by_role("button",name="Backup & restore").click()
             page.get_by_role("button",name="Backup sekarang").click()

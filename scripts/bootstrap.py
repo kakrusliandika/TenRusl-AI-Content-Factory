@@ -64,7 +64,7 @@ def doctor(e, *, build=True, skip_host_agent=False, allow_existing=False):
     return {"ram":ram,"cpus":cpus,"disk":disk}
 
 def needs_build():
-    image_tags=("tenrusl-content-factory:1.2.0-rc.2","tenrusl-rust-panel:1.2.0-rc.2")
+    image_tags=("tenrusl-content-factory:1.2.0-rc.3","tenrusl-rust-panel:1.2.0-rc.3")
     return not shutil.which("docker") or any(subprocess.run(["docker","image","inspect",image],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15).returncode!=0 for image in image_tags)
 def bootstrap(e, compose, skip_ai=False, skip_host_agent=False):
     # Host agent owns operational actions; never run installer as root.
@@ -96,9 +96,9 @@ def bootstrap(e, compose, skip_ai=False, skip_host_agent=False):
     requests=ROOT/"control-spool/requests"; status=ROOT/"control-spool/status"
     ident=uuid.uuid4().hex
     temp=requests/("."+ident)
-    with os.fdopen(os.open(temp,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o660),"w") as f:
+    with os.fdopen(os.open(temp,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o644),"w") as f:
         json.dump({"id":ident,"service":"llama","action":"install","created":int(time.time())},f)
-    temp.chmod(0o660); os.replace(temp,requests/(ident+".json"))
+    temp.chmod(0o644); os.replace(temp,requests/(ident+".json"))
     last=None
     deadline=time.monotonic()+1800
     while time.monotonic()<deadline:

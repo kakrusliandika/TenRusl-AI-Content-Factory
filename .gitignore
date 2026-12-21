@@ -17,10 +17,10 @@ backups/
 
 data-dev/
 
-# Deliverable prebuilt Rust browser artifacts (rebuildable)
+# Generated Rust browser assets: source builds only; never commit stale UI.
 !apps/panel/dist/
-!apps/panel/dist/factory_panel_ui.js
-!apps/panel/dist/factory_panel_ui_bg.wasm
+apps/panel/dist/*
+!apps/panel/dist/README.md
 
 monitor.env
 logs/manager.jsonl

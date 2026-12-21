@@ -18,9 +18,7 @@ const PLATFORMS: [&str; 6] = [
     "snackvideo",
 ];
 const ACTIVE: [&str; 4] = ["DRAFT_QUEUED", "DRAFTING", "RENDER_QUEUED", "RENDERING"];
-const CSS: &str = r#":root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;color:#dfe8f6;background:#0c1220;--bg:#0c1220;--surface:#131d2d;--surface2:#19273b;--line:#2a3a50;--text:#e3ecfa;--muted:#95a8bf;--accent:#57d4b7;--accentText:#082c24;--danger:#ff9a9a;--shadow:0 8px 28px #07101c40;color-scheme:dark} :root[data-theme=light]{--bg:#f2f5fa;--surface:#fff;--surface2:#e9eff7;--line:#d1dce9;--text:#172b42;--muted:#4e6078;--accent:#087d69;--accentText:#fff;--danger:#a52532;--shadow:0 8px 24px #1e355410;color-scheme:light}@media(prefers-color-scheme:light){:root[data-theme=system]{--bg:#f2f5fa;--surface:#fff;--surface2:#e9eff7;--line:#d1dce9;--text:#172b42;--muted:#4e6078;--accent:#087d69;--accentText:#fff;--danger:#a52532;--shadow:0 8px 24px #1e355410;color-scheme:light}} *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);line-height:1.5}button,input,select,textarea{font:inherit}button,.button,select{cursor:pointer} button,.button, input,select,textarea{border:1px solid var(--line);border-radius:9px;background:var(--surface2);color:var(--text);padding:10px 13px}button:hover,.button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}a{color:var(--accent);overflow-wrap:anywhere}button.primary{background:var(--accent);color:var(--accentText);border:1px solid var(--accent);font-weight:700}.shell{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}aside{background:var(--surface);border-right:1px solid var(--line);padding:24px 14px;display:flex;flex-direction:column;gap:30px;position:sticky;top:0;height:100vh}.brand{display:flex;align-items:center;gap:12px;padding:0 8px;font-size:18px}.logo{background:linear-gradient(145deg,#68efd2,#0da489);border-radius:12px;color:#082c24;font-weight:900;font-size:24px;width:42px;height:42px;display:grid;place-items:center;flex:none}small{display:block;color:var(--muted);font-size:12px}.brand small{letter-spacing:.04em;font-size:12px}nav{display:grid;gap:5px}nav button{display:flex;align-items:center;text-align:left;gap:12px;background:none;border-color:transparent;color:var(--muted);padding:12px 10px;font-size:14px}nav button span{font-size:19px;width:21px;text-align:center}nav button.active{color:var(--accent);background:var(--surface2);border-color:var(--line)}nav b{margin-left:auto;font-size:12px}.aside-bottom{margin-top:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;padding:8px}.dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}main{padding:26px 32px;min-width:0;max-width:1700px;width:100%;margin:0 auto}header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:24px}h1,h2,h3,p{margin:0 0 12px}h1{font-size:29px;margin-bottom:0}h2{font-size:19px}h3{font-size:16px;margin-top:16px}.muted{color:var(--muted)}.hero{border:1px solid #287768;background:linear-gradient(115deg,#123e40,#162b45);color:#efffff;padding:26px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:20px}.hero h2{font-size:26px}.hero p{color:#b7d3d6;max-width:650px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);min-width:0;margin-bottom:16px}.metric p{font-size:13px;color:var(--muted)}.metric strong{font-size:32px}.metrics .card{margin:0}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.review-grid{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,1.7fr);gap:16px;align-items:start}.toolbar,.tools,.settings-inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.toolbar{margin-bottom:16px}.toolbar input{flex:1;min-width:120px}.joblist{display:grid;gap:7px}.jobrow{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:10px;background:var(--surface2);border-color:transparent;min-width:0}.job-icon{background:var(--bg);border-radius:8px;width:35px;height:35px;display:grid;place-items:center;color:var(--accent);flex:none}.jobinfo{flex:1;min-width:0}.jobinfo strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.bar{height:7px;background:var(--line);border-radius:12px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--accent);border-radius:12px;transition:width .4s}.badge{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:4px 9px;font-size:11px;color:var(--muted);white-space:normal;max-width:130px;text-align:center}.badge.good{color:var(--accent);border-color:var(--accent)}.badge.bad{color:var(--danger)}.line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.line:last-child{border-bottom:none}.line h2{margin:0}.event{align-items:flex-start}.event strong{font-size:13px}.empty{padding:26px;text-align:center;color:var(--muted)}form{display:grid;gap:14px}label{display:grid;gap:6px;font-size:14px;font-weight:600}input,textarea,select{max-width:100%;min-width:0}textarea{resize:vertical;min-height:78px;line-height:1.5}details{padding:12px 0}details label{margin:12px 0}summary{cursor:pointer;color:var(--accent);font-weight:600}.form{max-width:900px}.check{display:flex;align-items:center;gap:9px;font-weight:400;margin:10px 0}.check input{accent-color:var(--accent);width:19px;height:19px;flex:none}.progress{display:flex;align-items:center;gap:10px}.progress .bar{flex:1}.review video{width:100%;max-height:520px;background:#03070c;border-radius:12px;margin:12px 0}.review .tools{margin:12px 0}.review form{margin-top:14px}.exportgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.button{text-decoration:none;text-align:center}.chosen{border-color:var(--accent);color:var(--accent)}.danger{color:var(--danger);margin:14px 0}.alert,.notice{border:1px solid var(--danger);color:var(--danger);border-radius:9px;padding:12px;margin:10px 0;overflow-wrap:anywhere;display:flex;justify-content:space-between;align-items:center;gap:8px}.notice{border-color:var(--accent);color:var(--accent)}.alert button,.notice button{padding:2px 8px}.spinner{width:19px;height:19px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;display:inline-block;animation:spin .7s linear infinite;flex:none}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}.login,.center{min-height:100vh;display:grid;place-content:center;padding:20px;background:radial-gradient(ellipse at top,#1a545248,transparent 60%),var(--bg)}.logincard{width:min(420px,calc(100vw - 40px));padding:30px;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}.logincard .logo{margin-bottom:20px}.logincard h1{font-size:24px;margin-bottom:10px}.logincard .settings-inline{margin-top:16px}.center{justify-items:center;gap:16px}footer{color:var(--muted);font-size:12px;margin-top:24px}.prose{max-width:800px}.prose li{margin:12px 0}.prose code{background:var(--surface2);padding:3px;overflow-wrap:anywhere}@media(max-width:1050px){.shell{grid-template-columns:190px minmax(0,1fr)}main{padding:20px}.review-grid,.two{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:680px){.shell{display:block}aside{position:static;height:auto;padding:12px;border-right:0;border-bottom:1px solid var(--line);gap:12px}.brand{padding:0}.brand .logo{width:34px;height:34px;font-size:18px}nav{display:flex;overflow-x:auto;gap:4px}nav button{white-space:nowrap;padding:7px 9px;font-size:12px}nav button span{font-size:15px}.aside-bottom{display:none}main{padding:14px}header{align-items:flex-start;flex-wrap:wrap}h1{font-size:23px}.hero{padding:18px;flex-direction:column;align-items:flex-start}.hero h2{font-size:21px}.metrics{gap:8px}.card{padding:14px}.metric strong{font-size:24px}.job-icon{display:none}.jobrow{gap:7px}.jobrow .badge{max-width:95px}.review-grid{display:block}.tools select,.tools button{padding:8px}.exportgrid{grid-template-columns:1fr 1fr}}
-.reviewgrid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.7fr);gap:16px;align-items:start}.reviewgrid video{width:100%;max-height:500px;background:#03070c;border-radius:10px}.reviewgrid .button{display:inline-block}.login-card{width:min(420px,calc(100vw - 40px));padding:28px}.pre{white-space:pre-wrap}.floating{position:fixed;bottom:18px;right:18px;background:var(--surface2);color:var(--accent);padding:12px;border:1px solid var(--accent);border-radius:10px;z-index:10}.reviewgrid .tools{margin:12px 0}@media(max-width:1050px){.reviewgrid{grid-template-columns:1fr}}
-"#;
+const CSS: &str = include_str!("theme.css");
 type Shared = Rc<RefCell<State>>;
 #[derive(Default)]
 struct State {
@@ -168,6 +166,22 @@ fn checked(id: &str) -> bool {
         .and_then(|e| e.dyn_into::<HtmlInputElement>().ok())
         .is_some_and(|e| e.checked())
 }
+fn preserve_form_values() -> Vec<(String,String,bool)> {
+    let mut result=Vec::new();
+    for id in ["title","brief","language","mode","sources","own-script","prompt-brief","prompt-script","prompt-visual","prompt-production","prompt-publishing","script-editor","schedule","platform","reference","check-0","check-1","check-2","check-3"] {
+        if doc().get_element_by_id(id).is_some(){result.push((id.into(),val(id),checked(id)));}
+    }
+    result
+}
+fn restore_form_values(values: Vec<(String,String,bool)>) {
+    for (id,value,check) in values {
+        if let Some(e)=doc().get_element_by_id(&id){
+            if let Some(x)=e.dyn_ref::<HtmlInputElement>(){x.set_value(&value);if x.type_()=="checkbox"{x.set_checked(check);}}
+            else if let Some(x)=e.dyn_ref::<HtmlTextAreaElement>(){x.set_value(&value);}
+            else if let Some(x)=e.dyn_ref::<HtmlSelectElement>(){x.set_value(&value);}
+        }
+    }
+}
 fn lines(v: &str) -> Vec<String> {
     v.lines()
         .map(str::trim)
@@ -218,18 +232,24 @@ fn progress(p: &Element, n: u64) {
     node(&wrap, "b", "", &format!("{}%", n.min(100)));
 }
 fn state_badge(p: &Element, s: &str) {
-    node(
-        p,
-        "span",
-        if ["APPROVED","AVAILABLE","REACHABLE","ONLINE"].contains(&s) {
-            "badge good"
-        } else if ["FAILED", "RECOVERY_REQUIRED","ERROR","NOT_AVAILABLE","AUTH_REQUIRED","STALE"].contains(&s) {
-            "badge bad"
-        } else {
-            "badge"
-        },
-        &s.replace('_', " ").to_lowercase(),
-    );
+    let id=doc().document_element().and_then(|e|e.get_attribute("lang")).as_deref()!=Some("en");
+    let translated=match s {
+        "DRAFT_QUEUED"=>"Antrean draft","DRAFTING"=>"Membuat draft",
+        "SCRIPT_REVIEW"=>"Review naskah","RENDER_QUEUED"=>"Antrean render",
+        "RENDERING"=>"Rendering","VIDEO_REVIEW"=>"Review video","APPROVED"=>"Disetujui",
+        "FAILED"=>"Gagal","RECOVERY_REQUIRED"=>"Perlu pemulihan","CANCELLED"=>"Dibatalkan",
+        "AVAILABLE"=>"Tersedia","NOT_AVAILABLE"=>"Tidak tersedia","REACHABLE"=>"Terjangkau",
+        "NOT_CONFIGURED"=>"Belum dikonfigurasi","AUTH_REQUIRED"=>"Perlu autentikasi",
+        "ONLINE"=>"Online","OFFLINE"=>"Offline","ERROR"=>"Error","STALE"=>"Kedaluwarsa",
+        _=>s,
+    };
+    let label=if id{translated.replace('_'," ")}else{s.replace('_'," ").to_lowercase()};
+    let badge=node(p,"span",
+        if ["APPROVED","AVAILABLE","REACHABLE","ONLINE"].contains(&s){"badge good"}
+        else if ["FAILED","RECOVERY_REQUIRED","ERROR","NOT_AVAILABLE","AUTH_REQUIRED","STALE","OFFLINE"].contains(&s){"badge bad"}
+        else if ACTIVE.contains(&s){"badge active"}
+        else{"badge"},&label);
+    attr(&badge,"title",s);
 }
 fn jobs_list(p: &Element, jobs: &[Value]) {
     if jobs.is_empty() {
@@ -238,6 +258,7 @@ fn jobs_list(p: &Element, jobs: &[Value]) {
     }
     for j in jobs {
         let b = button(p, "", "open", &text(j, "id"), "jobrow");
+        let icon=node(&b,"span","job-icon","▶");attr(&icon,"aria-hidden","true");
         let content = node(&b, "div", "jobinfo", "");
         node(&content, "strong", "", &text(j, "title"));
         node(&content, "small", "", &time(num(j, "created")));
@@ -562,18 +583,26 @@ fn render(s: &State) {
         let card = node(&wrap, "section", "card login-card", "");
         node(&card, "div", "logo", "T");
         node(&card, "h1", "", "TenRusl Content Factory");
-        node(&card, "p", "muted", "Rust WebAssembly • self-hosted");
+        node(&card, "p", "muted", tr(s, "Masuk untuk mengelola produksi dan server Anda.", "Sign in to manage your production and server."));
         if !s.error.is_empty() {
             node(&card, "p", "alert", &s.error);
         }
         if s.loading {
-            node(&card, "p", "muted", "Memuat…");
+            let wait=node(&card, "p", "loading-text", "Memuat…");
+            node(&wait,"span","spinner","");
             return;
         }
         let f = form(&card, "login");
-        input(&f, "username", "Username", "text", "admin", true);
-        input(&f, "password", "Password", "password", "", true);
+        let username=input(&f, "username", "Username", "text", "admin", true);
+        attr(&username,"autocomplete","username");
+        let password=input(&f, "password", "Password", "password", "", true);
+        attr(&password,"autocomplete","current-password");
         submit(&f, tr(s, "Masuk", "Sign in"));
+        let visual=node(&wrap,"section","login-visual","");
+        let img=node(&visual,"img","","");
+        attr(&img,"src","/api/control/ui/studio.svg");attr(&img,"alt","");
+        node(&visual,"h2","",tr(s,"Produksi kreatif, lebih teratur.","Creative production, organized."));
+        node(&visual,"p","muted",tr(s,"Rancang, render, review, dan ekspor konten dari satu dashboard.","Plan, render, review and export content from one dashboard."));
         return;
     }
     let shell = node(&root, "div", "shell", "");
@@ -584,6 +613,8 @@ fn render(s: &State) {
     node(&b, "strong", "", "TenRusl");
     node(&b, "small", "", "AI Content Factory");
     let nav = node(&side, "nav", "", "");
+    attr(&nav,"aria-label","Workspace");
+    node(&nav,"small","nav-label","WORKSPACE");
     let names = [
         ("overview", tr(s, "Ringkasan", "Overview")),
         ("create", tr(s, "Proyek baru", "New project")),
@@ -596,15 +627,15 @@ fn render(s: &State) {
         ("services", tr(s, "Integrasi & monitoring", "Integrations & monitoring")),
     ];
     for (id, label) in names {
-        button(
-            &nav,
-            label,
-            "page",
-            id,
-            if s.page == id { "active" } else { "" },
-        );
+        if id=="system"{node(&nav,"small","nav-label",tr(s,"SERVER","SERVER"));}
+        let item=button(&nav,label,"page",id,if s.page==id{"active"}else{""});
+        if s.page==id{attr(&item,"aria-current","page");}
     }
-    link(&nav, tr(s, "Control Center · Instalasi", "Control Center · Install"), "/api/control/ui", "button");
+    node(&nav,"small","nav-label","CONTROL CENTER");
+    link(&nav,tr(s,"App Manager","App Manager"),"/api/control/ui#apps","button");
+    link(&nav,tr(s,"Riwayat instalasi","Install history"),"/api/control/ui#operations","button");
+    link(&nav,tr(s,"Backup & restore","Backup & restore"),"/api/control/ui#backup","button");
+    link(&nav,tr(s,"Keamanan akun","Account security"),"/api/control/ui#security","button");
     let online = arr(&s.system, "workers")
         .iter()
         .filter(|w| w["online"].as_bool() == Some(true))
@@ -618,7 +649,7 @@ fn render(s: &State) {
     let main = node(&shell, "main", "", "");
     let header = node(&main, "header", "", "");
     let heading = node(&header, "div", "", "");
-    node(&heading, "small", "", "TENRUSL / RUST CONTROL PANEL");
+    node(&heading, "small", "", tr(s,"Ruang kerja produksi","Production workspace"));
     node(
         &heading,
         "h1",
@@ -641,18 +672,22 @@ fn render(s: &State) {
         node(&main, "p", "notice", &s.notice);
     }
     if s.loading {
-        node(&main, "p", "muted", "● Processing…");
+        let wait=node(&main, "p", "loading-text", tr(s,"Memproses…","Processing…"));
+        node(&wait,"span","spinner","");
     }
     match s.page.as_str() {
         "create" => new_project(&main, s),
         "review" => review(&main, s),
         "jobs" => {
             let c = node(&main, "section", "card", "");
+            node(&c,"h2","",tr(s,"Daftar proyek","Project list"));
             jobs_list(&c, &s.jobs);
-            let tools=node(&c,"div","tools","");
-            button(&tools,"Previous","prev","","");
-            node(&tools,"span","",&format!("Offset: {}",s.offset));
-            button(&tools,"Next","next","","");
+            let tools=node(&c,"div","tools pagination","");
+            let previous=button(&tools,tr(s,"Sebelumnya","Previous"),"prev","","");
+            if s.offset==0{attr(&previous,"disabled","");}
+            node(&tools,"span","muted",&format!("{} {}",tr(s,"Halaman","Page"),s.offset/50+1));
+            let next=button(&tools,tr(s,"Berikutnya","Next"),"next","","");
+            if s.jobs.len()<50{attr(&next,"disabled","");}
         }
         "publish" => {
             let c = node(&main, "section", "card", "");
@@ -687,8 +722,10 @@ fn render(s: &State) {
         }
         "logs" => {
             let c = node(&main, "section", "card", "");
-            button(&c,"All logs","log_all","","");
-            button(&c,"Error logs","log_errors","","");
+            node(&c,"h2","",tr(s,"Log sistem","System log"));
+            let filters=node(&c,"div","tools","");
+            button(&filters,tr(s,"Semua log","All logs"),"log_all","",if !s.logs_error{"chosen"}else{""});
+            button(&filters,tr(s,"Log error","Error logs"),"log_errors","",if s.logs_error{"chosen"}else{""});
             events(&c, &s.logs);
         }
         "system" => {
@@ -713,8 +750,9 @@ fn render(s: &State) {
                 &c,
                 "p",
                 "muted",
-                "AI: offline/local only • publishing: manual export • service controls: CLI",
+                "AI lokal • Ekspor manual • Pengelolaan layanan melalui Control Center",
             );
+            link(&c,"App Manager","/api/control/ui#apps","button");
             let c = node(&main, "section", "card", "");
             node(&c, "h2", "", "Workers");
             for w in arr(&s.system, "workers") {
@@ -776,18 +814,20 @@ fn render(s: &State) {
                 ),
             );
             button(
-                &hero,
+                &a,
                 tr(s, "＋ Buat proyek", "＋ Create project"),
                 "page",
                 "create",
                 "primary",
             );
+            let visual=node(&hero,"img","hero-visual","");
+            attr(&visual,"src","/api/control/ui/studio.svg");attr(&visual,"alt","");
             let metrics = node(&main, "div", "metrics", "");
             let counts=&s.system["counts"];
             let queue=ACTIVE.iter().map(|k|num(counts,k) as usize).sum::<usize>();
             let reviews=(num(counts,"SCRIPT_REVIEW")+num(counts,"VIDEO_REVIEW")) as usize;
             let approved=num(counts,"APPROVED") as usize;
-            for (label, n) in [
+            for (index,(label, n)) in [
                 (tr(s, "Antrean aktif", "Active queue"), queue),
                 (tr(s, "Menunggu review", "Awaiting review"), reviews),
                 (tr(s, "Disetujui", "Approved"), approved),
@@ -795,8 +835,9 @@ fn render(s: &State) {
                     tr(s, "Publikasi tercatat", "Recorded posts"),
                     num(&s.system, "publications") as usize,
                 ),
-            ] {
+            ].into_iter().enumerate() {
                 let c = node(&metrics, "div", "card metric", "");
+                let icon=node(&c,"span","metric-icon",["◷","▤","✓","↗"][index]);attr(&icon,"aria-hidden","true");
                 node(&c, "p", "muted", label);
                 node(&c, "strong", "", &n.to_string());
             }
@@ -809,7 +850,7 @@ fn render(s: &State) {
         &main,
         "footer",
         "",
-        "TenRusl AI Content Factory • Rust WASM v1.2.0 RC.2",
+        "TenRusl AI Content Factory · v1.2.0 RC.3",
     );
 }
 async fn api(path: &str, method: &str, body: Option<Value>) -> Result<Value, String> {
@@ -907,9 +948,13 @@ fn perform(state: Shared, act: String, body: Option<Value>) {
     }
     // Preserve form values until completion; show only a transient status.
     if let Some(root) = doc().get_element_by_id("root") {
-        let p = node(&root, "div", "floating", "Processing…");
+        if let Some(old)=doc().query_selector(".floating").ok().flatten(){if let Some(parent)=old.parent_node(){let _=parent.remove_child(&old);}}
+        let p = node(&root, "div", "floating", "");
+        node(&p,"span","spinner","");
+        node(&p,"span","","Memproses…");
         attr(&p, "role", "status");
     }
+    let preserved=if act=="refresh"{preserve_form_values()}else{Vec::new()};
     spawn_local(async move {
         let result = async {
             let selected = state.borrow().selected.clone();
@@ -958,6 +1003,7 @@ fn perform(state: Shared, act: String, body: Option<Value>) {
         }
         .await;
         complete(&state, result);
+        restore_form_values(preserved);
     });
 }
 fn submit_form(state: Shared, id: &str) {
@@ -1047,7 +1093,9 @@ pub fn start() -> Result<(), JsValue> {
                 let mut s = click_state.borrow_mut();
                 s.lang = if s.lang == "id" { "en" } else { "id" }.into();
                 pref("tenrusl-lang", &s.lang);
+                let values=preserve_form_values();
                 render(&s);
+                restore_form_values(values);
             }
             "theme" => {
                 let mut s = click_state.borrow_mut();
@@ -1114,7 +1162,8 @@ pub fn start() -> Result<(), JsValue> {
                 && (matches!(s.page.as_str(), "overview" | "jobs" | "logs" | "system" | "services")
                     || (s.page == "review" && ACTIVE.contains(&text(&s.job, "state").as_str())))
         };
-        if should {
+        let focused=doc().active_element().map(|e|e.closest("input,textarea,select").ok().flatten().is_some()).unwrap_or(false);
+        if should && !focused {
             poll.borrow_mut().loading = true;
             let st = poll.clone();
             spawn_local(async move {

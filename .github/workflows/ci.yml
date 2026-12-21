@@ -43,4 +43,5 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
       - run: pip install -r requirements.lock playwright && python -m playwright install --with-deps chromium
       - run: python tests/browser_smoke.py
+      - run: node --test tests/test_operation_state.mjs
       - run: python tests/browser_control.py

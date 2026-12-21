@@ -2,9 +2,9 @@ use super::*;
 
 pub(super) fn services(p: &Element,s: &State) {
     let c=node(p,"section","card","");
-    node(&c,"h2","","Service registry · live probes");
-    link(&c,"Buka Control Center / App Manager","/api/control/ui","button primary");
-    node(&c,"p","muted","Reachable is not functional verification. Optional services must be configured by the operator.");
+    node(&c,"h2","","Status integrasi");
+    link(&c,"Buka App Manager","/api/control/ui#apps","button primary");
+    node(&c,"p","muted","Status koneksi tidak membuktikan fungsi pipeline. Konfigurasi komponen melalui App Manager.");
     button(&c,"Refresh status","refresh","","");
     let rows=arr(&s.monitor,"services");
     if rows.is_empty(){node(&c,"p","muted","Waiting for first probe or refresh.");}
@@ -20,7 +20,7 @@ pub(super) fn services(p: &Element,s: &State) {
         if !url.is_empty(){safe_link(&right,"Open dashboard",&url);}
     }
     let c=node(p,"section","card","");
-    node(&c,"h2","","64 requirements · coverage");
+    node(&c,"h2","","Cakupan komponen");
     for r in arr(&s.monitor,"catalog"){
         let line=node(&c,"div","line","");
         let left=node(&line,"div","","");
@@ -33,7 +33,8 @@ pub(super) fn services(p: &Element,s: &State) {
 }
 pub(super) fn guides(p:&Element,s:&State){
     let c=node(p,"section","card","");
-    node(&c,"h2","","Installation wizard · ordered validation");
+    node(&c,"h2","","Validasi instalasi");
+    link(&c,"Panduan Smart Installer","/api/control/ui#guide","button primary");
     let rows=arr(&s.monitor,"services");
     let stages=[("1. API startup","api"),("2. Database connection","database"),("3. Worker heartbeat","worker"),("4. FFmpeg","ffmpeg"),("5. n8n (optional)","n8n"),("6. 9Router (optional)","9router"),("7. FreeLLMAPI (optional)","freellmapi"),("8. Ollama (optional)","ollama")];
     let passed=stages[..4].iter().filter(|(_,id)|rows.iter().any(|x|text(x,"id")==*id&&text(x,"status")=="AVAILABLE")).count();

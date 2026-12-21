@@ -1,6 +1,6 @@
 [package]
 name = "factory-panel-server"
-version = "1.1.0"
+version = "1.2.0-rc.3"
 edition = "2021"
 [dependencies]
 axum = "0.8"

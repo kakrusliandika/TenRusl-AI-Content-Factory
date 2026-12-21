@@ -1,22 +1,22 @@
-TenRusl AI Content Factory v1.2.0-rc.2 — Smart Installer
+TenRusl AI Content Factory v1.2.0-rc.3 — Flat Vector Control Center
 Validation date: 2026-12-21
-Baseline: RC.1 Control Center source ZIP; no GitHub push or live Instabox changes.
+Baseline: RC.2 Smart Installer ZIP (manifest checked); RC.1 contains no additional paths.
+No GitHub push, no live Instabox changes.
 
-PASS: Python compileall (backend + scripts).
-PASS: JavaScript syntax (control.js).
-PASS: Bash syntax (install.sh / setup-control-agent.sh).
-PASS: Isolated --profile lite --prepare-only: .env + monitor.env mode 0600,
-      SQLite, FFMPEG_THREADS=1, WORKER_CPUS=1, FACTORY_LLAMA=false before provisioning.
-PASS: 16 unittest tests (includes 10 baseline, actual local FFmpeg rendering,
-      authenticated backup/restore, credential rotation, allowlisted host request,
-      6 new checks for AI diagnosis, authorization/CSRF, fallback, sanitized
-      context, Compose selection, network isolation and remote daemon rejection).
-WARN: Starlette TestClient deprecation warning from installed dependencies;
-      test behavior passed, dependency upgrade not undertaken in this release.
-
-Verified upstream metadata: llama.cpp image digest index (amd64/arm64/s390x),
-Qwen model revision + SHA256 from official Hugging Face model page.
-NOT RUN: Docker build/pull/up, actual systemd installation, actual model download
-and inference, Rust WASM rebuild, browser E2E, ARM64 hardware, live external
-account/OAuth, full VPS restart/restore. Docker/Cargo not available in audit host.
-No production certification. Staging deployment remains mandatory.
+PASS: Python compileall (backend, scripts, tests).
+PASS: JavaScript module syntax and 4 Node operation-state regression tests.
+PASS: Bash syntax (install.sh and scripts/*.sh).
+PASS: Static HTML check (43 unique IDs), local asset references and SVG XML.
+PASS: 19 Python unittest tests, including actual local FFmpeg rendering,
+      SQLite backup/restore, password rotation, admin/CSRF checks, operation
+      file mode, queued history, race status re-read, invalid request durable
+      failure, duplicate claim prevention and unsupported action rejection.
+WARN: FastAPI/Starlette TestClient deprecation warning from installed tools.
+NOT RUN: Fresh Rust WASM compile and Axum production browser smoke (Cargo
+         and Rust toolchain unavailable). Old generated WASM deliberately
+         removed; Docker or scripts/build-panel.sh must compile current source.
+BLOCKED: Real Chromium Control Center smoke attempt: /usr/bin/chromium
+         launcher exists but actual binary is absent (exit 127).
+NOT RUN: Docker build/pull/up, real systemd and cross-UID Instabox execution,
+         real llama.cpp inference, PostgreSQL integration run, VPS load tests.
+No production certification; run CI and deployment validation before rollout.

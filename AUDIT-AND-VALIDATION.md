@@ -73,3 +73,13 @@ User operational evidence: initial core + n8n/9Router/FreeLLMAPI successfully ra
 | Security / backup | Retains RC.1 safeguards; AI isolated; no public bind | API tests, image CVE scan and real restore remain acceptance gates |
 
 The pinned Qwen 0.5B is a deliberately small advisory model; it cannot guarantee resolution of all OS/provider errors. Installation of Docker prerequisites remains operator-controlled per distribution. Full pipeline integration of external services is not implied. The source ZIP must be rebuilt and tested on staging; no unsafe global prune, automatic billing, or server migration.
+
+## RC.3 addendum — UI and operation reliability
+
+Evidence from RC.2: `submit()` creates request file mode 0660 as container UID/GID 10001; host agent runs as ordinary Docker operator. Directory ownership alone does not grant read access to a file owned by UID 10001 with a different group. The agent silently unlinks invalid/unreadable requests. API lookups also had a request-to-status time-of-check race. Either can produce the reported “Operasi tidak ditemukan” symptom. Exact host cause has not been independently reproduced on Instabox.
+
+Remediation: 0644 non-secret request files under existing private spool directory; agent persists rejection or claim before removing request; API rechecks status and lists queued operations; modal shows real progress, stops repeated 404 polling, keeps last log, and resumes monitoring without re-submission. Legacy missing requests are not replayed. Existing secret and privilege boundaries are retained.
+
+Visual: original flat-vector local illustration, common palette, accessible controls, grouping, all production pages restyled, control app, history, backup, security, guides. No external asset CDN. Legacy prebuilt WASM removed because it predates this version; image builds from current source.
+
+Validation: 19 Python tests, 4 Node state tests, syntax and static asset checks passed. Browser attempt blocked by absent executable; Rust/Docker/systemd verification remains pending. See VALIDATION.txt for the precise test scope.

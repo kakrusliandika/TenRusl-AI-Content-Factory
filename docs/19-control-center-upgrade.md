@@ -1,4 +1,4 @@
-# TenRusl Control Center — 1.2.0-rc.2
+# TenRusl Control Center — 1.2.0-rc.3
 
 **Fresh install:** see [Smart Installer](20-smart-installer.md). The following manual sequence is an alternative for maintenance/migration.
 

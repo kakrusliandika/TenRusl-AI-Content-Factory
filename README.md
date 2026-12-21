@@ -1,5 +1,12 @@
-# 🚀 TenRusl AI Content Factory — Smart Installer v1.2.0-rc.2
+# 🚀 TenRusl AI Content Factory — Flat Vector Control Center v1.2.0-rc.3
 Self-hosted content production workbench, local-first, CPU-first, Docker-first. Antarmuka web disusun dalam **Rust + WebAssembly (web-sys)**; Axum/Rust melayani panel dan meneruskan API secara same-origin. Panel produksi tidak memerlukan React, TypeScript atau Node.js. Control Center memakai HTML/CSS/JavaScript ringan. Browser tetap menerima bootstrap HTML dan binding JavaScript yang dihasilkan/disajikan otomatis untuk memuat WASM. Backend job/AI/media menggunakan Python/FastAPI; FFmpeg untuk render.
+## 🎨 Yang baru di RC.3
+- Desain flat vector original, card, navigasi per fungsi, katalog komponen, pencarian, tampilan terang/gelap/sistem, form dan modal progres.
+- Antrean instalasi lebih andal: file permintaan tanpa secret dapat dibaca operator host di direktori spool privat, status ditulis sebelum request dihapus, request yang ditolak dicatat, dan riwayat menampilkan antrean aktif.
+- Status hilang tidak memicu kirim ulang: modal mempertahankan log terakhir, menampilkan ID operasi dan menyediakan **Lanjut pantau** serta **Riwayat**.
+- Semua fitur RC.1/RC.2 yang didukung tetap tersedia. Runtime eksternal dan publikasi tidak dianggap terintegrasi hanya karena probe berhasil.
+- Build Rust/WASM dari source wajib. Baca [panduan RC.3](docs/21-flat-vector-and-queue.md) dan [VALIDATION.txt](VALIDATION.txt).
+
 
 ## 🧠 Smart Installer & Control Center
 Setelah prasyarat Docker + Python tersedia, jalankan `bash install.sh --profile lite` sebagai operator non-root. Installer memeriksa resource, menyiapkan core, agen host melalui systemd, dan AI troubleshooting lokal jika kapasitas memenuhi gate.

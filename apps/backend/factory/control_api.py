@@ -43,8 +43,9 @@ def guide():
 
 @router.get("/ui/{name}",include_in_schema=False)
 def assets(name:str):
-    if name not in ("control.js","control.css"): raise HTTPException(404)
-    return FileResponse(HERE/"control_ui"/name,media_type="text/javascript" if name.endswith(".js") else "text/css")
+    types={"control.js":"text/javascript","operation-state.mjs":"text/javascript","control.css":"text/css","studio.svg":"image/svg+xml"}
+    if name not in types: raise HTTPException(404)
+    return FileResponse(HERE/"control_ui"/name,media_type=types[name])
 
 class Operation(BaseModel):
     service:str=Field(max_length=30)
@@ -83,38 +84,60 @@ def status():
 @router.post("/operations",status_code=202,dependencies=[Depends(auth.require_admin)])
 def submit(payload:Operation):
     if payload.service not in SERVICES: raise HTTPException(422,"Operasi tidak didukung")
-    if not agent()["online"]: raise HTTPException(503,"Agen host belum aktif")
+    kind=next(x["kind"] for x in CATALOG if x["id"]==payload.service)
+    if kind in ("model","build") and payload.action not in ("install","check"):
+        raise HTTPException(422,"Operasi tidak didukung untuk tipe komponen ini")
+    a=agent()
+    if not a["online"]: raise HTTPException(503,"Agen host belum aktif")
+    if not a.get("docker_ready"): raise HTTPException(503,"Docker host belum siap")
     requests=spool()/"requests"
     if sum(1 for _ in requests.glob("*.json"))>=8: raise HTTPException(429,"Antrean operasi penuh")
     ident=uuid.uuid4().hex
     path=requests/(ident+".json")
     temp=requests/("."+ident)
     try:
-        with os.fdopen(os.open(temp,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o660),"w") as f:
+        with os.fdopen(os.open(temp,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o644),"w") as f:
             json.dump({"id":ident,"service":payload.service,"action":payload.action,"created":db.now()},f)
-        os.chmod(temp,0o660)
+        # The host operator owns the private spool directory, but may not
+        # belong to container GID 10001. Requests contain no credentials.
+        # Directory 2770 restricts traversal; 0644 permits the operator to read.
+        os.chmod(temp,0o644)
         os.replace(temp,path)
     except OSError: raise HTTPException(503,"Spool agen tidak dapat ditulis")
     finally: temp.unlink(missing_ok=True)
     with db.tx(True) as d: db.event(d,"CONTROL_REQUEST",payload.service+" "+payload.action)
     return {"id":ident,"state":"QUEUED"}
 
+def queued(row):
+    return {"id":row["id"],"service":row["service"],"action":row["action"],
+            "created":row["created"],"updated":row["created"],"state":"QUEUED",
+            "progress":0,"logs":[{"time":row["created"],"message":"Permintaan tersimpan; menunggu agen host."}]}
+
+def operation_row(ident):
+    status=spool()/"status"/(ident+".json")
+    pending=spool()/"requests"/(ident+".json")
+    # Agent publishes status before unlinking request. Re-read status to
+    # close the race where the request vanishes between the two reads.
+    row=read(status)
+    if row: return row
+    row=read(pending)
+    if isinstance(row,dict) and all(k in row for k in ("id","service","action","created")):
+        return read(status) or queued(row)
+    return read(status)
+
 @router.get("/operations",dependencies=[Depends(auth.require_admin)])
 def operations():
-    result=[]
-    for path in sorted((spool()/"status").glob("*.json"),key=lambda p:p.stat().st_mtime,reverse=True)[:60]:
-        if ID.fullmatch(path.stem):
-            row=read(path)
-            if row: result.append(row)
-    return result
+    ids={path.stem for directory in ("requests","status")
+         for path in (spool()/directory).glob("*.json") if ID.fullmatch(path.stem)}
+    rows=[row for ident in ids if (row:=operation_row(ident))]
+    return sorted(rows,key=lambda row:row.get("updated",row.get("created",0)),reverse=True)[:60]
 
 @router.get("/operations/{ident}",dependencies=[Depends(auth.require_admin)])
 def operation(ident:str):
     if not ID.fullmatch(ident): raise HTTPException(404)
-    row=read(spool()/"status"/(ident+".json"))
+    row=operation_row(ident)
     if row: return row
-    if (spool()/"requests"/(ident+".json")).is_file(): return {"id":ident,"state":"QUEUED","progress":0,"logs":[]}
-    raise HTTPException(404,"Operasi tidak ditemukan")
+    raise HTTPException(404,"Operasi tidak ditemukan. Periksa riwayat dan kondisi container; jangan langsung mengulang instalasi.")
 
 @router.post("/operations/{ident}/diagnose",dependencies=[Depends(auth.require_admin)])
 def diagnose(ident:str):

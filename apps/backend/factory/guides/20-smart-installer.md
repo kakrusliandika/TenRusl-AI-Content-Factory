@@ -1,4 +1,4 @@
-# 🚀 Smart Installer — TenRusl AI Content Factory v1.2.0-rc.2
+# 🚀 Smart Installer — TenRusl AI Content Factory v1.2.0-rc.3
 
 > Release candidate. Panduan ini tidak menganggap semua VPS identik. Instalasi core, ketersediaan agen host, model siap, dan inferensi berhasil adalah status berbeda.
 
@@ -10,7 +10,7 @@
 | Core | PostgreSQL | 8+ GiB RAM, 4+ CPU, 15+ GiB disk kosong |
 | Standard | PostgreSQL | 16+ GiB RAM, 4+ CPU, 25+ GiB disk kosong |
 
-Batas awal Lite: Docker minimal 2 GiB RAM/1 CPU, 6 GiB disk kosong sebelum cold build (target 10+ GiB), 3 GiB jika image RC.2 sudah ada. AI memerlukan 4 GiB RAM Docker dan 2.5 GiB RAM host tersedia, plus 3 GiB cadangan root + budget image 1500 MiB, dan 2 GiB cadangan disk model + 512 MiB. Angka adalah **gate konservatif**, bukan jaminan peak build. Pada 2 CPU gunakan satu worker/1 thread FFmpeg; AI satu CPU dan maksimal satu request. Hindari render berat bersamaan inferensi.
+Batas awal Lite: Docker minimal 2 GiB RAM/1 CPU, 6 GiB disk kosong sebelum cold build (target 10+ GiB), 3 GiB jika image RC.3 sudah ada. AI memerlukan 4 GiB RAM Docker dan 2.5 GiB RAM host tersedia, plus 3 GiB cadangan root + budget image 1500 MiB, dan 2 GiB cadangan disk model + 512 MiB. Angka adalah **gate konservatif**, bukan jaminan peak build. Pada 2 CPU gunakan satu worker/1 thread FFmpeg; AI satu CPU dan maksimal satu request. Hindari render berat bersamaan inferensi.
 
 ✅ Linux x86_64 atau ARM64, systemd, Python 3.10+, Docker Engine/Compose v2+, operator non-root yang berwenang menggunakan sudo/Docker.
 ⚠️ Linux tanpa systemd, rootless Docker, Podman, LXC terbatas, Windows/macOS dan Docker Desktop: setup manual atau core-only dengan `--skip-host-agent --skip-ai`. Dukungan arsitektur image optional harus dicek per image. Jangan anggap layanan arm64 tersedia hanya karena core kompatibel.
@@ -71,7 +71,7 @@ Keanggotaan grup docker setara akses root. Hanya berikan ke admin tepercaya. Jan
 
 ## 📥 4. Clone dan init
 
-Gunakan release/commit yang sudah direview. Paket ZIP RC.2 ini belum otomatis masuk GitHub; setelah Anda publikasi, checkout tag/commit release yang sesuai. Untuk sementara ekstrak ZIP ke direktori bersih dan gunakan perintah install yang sama.
+Gunakan release/commit yang sudah direview. Paket ZIP RC.3 ini belum otomatis masuk GitHub; setelah Anda publikasi, checkout tag/commit release yang sesuai. Untuk sementara ekstrak ZIP ke direktori bersih dan gunakan perintah install yang sama.
 
 ```bash
 git clone https://github.com/kakrusliandika/TenRusl-AI-Content-Factory.git
@@ -174,7 +174,7 @@ Tidak ada global prune otomatis. Jangan gunakan `docker system prune -a --volume
 
 ## 🔄 10. Upgrade instalasi existing (termasuk Instabox)
 
-**Jangan clone/overwrite direktori live langsung.** Simpan .env, monitor.env, compose override, seluruh databasenya dan volume bind, serta backup file video. Pastikan antrean job dan operasi kosong. Periksa image/disk root. Review override yang masih menunjuk tag lama; jangan boot RC.2 memakai image extended v1.1.0. Build/validasi RC.2 pada staging terlebih dahulu. Stop host agent secara eksplisit saat maintenance, lalu backup dan upgrade sesuai docs/19-control-center-upgrade.md dan docs/10-maintenance.md. Pastikan lisensi dan digest upstream masih aman sebelum pull. Installer tidak memindahkan /var/lib/containerd atau mengganti volume otomatis.
+**Jangan clone/overwrite direktori live langsung.** Simpan .env, monitor.env, compose override, seluruh databasenya dan volume bind, serta backup file video. Pastikan antrean job dan operasi kosong. Periksa image/disk root. Review override yang masih menunjuk tag lama; jangan boot RC.3 memakai image extended v1.1.0. Build/validasi RC.3 pada staging terlebih dahulu. Stop host agent secara eksplisit saat maintenance, lalu backup dan upgrade sesuai docs/19-control-center-upgrade.md dan docs/10-maintenance.md. Pastikan lisensi dan digest upstream masih aman sebelum pull. Installer tidak memindahkan /var/lib/containerd atau mengganti volume otomatis.
 
 Instabox dengan root 3.7 GiB terakhir dilaporkan **tidak memenuhi gate cold build**. Gunakan ruang /data untuk proyek/model; siapkan ruang root/runtime Docker melalui prosedur provider atau staging build. Jangan menurunkan reserve hanya untuk memaksa install.
 

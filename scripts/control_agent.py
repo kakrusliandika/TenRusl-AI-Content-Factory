@@ -74,7 +74,7 @@ def inventory():
         result["tools_pack"]="NOT_INSTALLED"
         if result["docker_ready"]:
             try:
-                if subprocess.run(["docker","--context","default","image","inspect","tenrusl-content-factory:1.2.0-rc.2-tools"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=8,env=clean_env({})).returncode==0: result["tools_pack"]="IMAGE_BUILT"
+                if subprocess.run(["docker","--context","default","image","inspect","tenrusl-content-factory:1.2.0-rc.3-tools"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=8,env=clean_env({})).returncode==0: result["tools_pack"]="IMAGE_BUILT"
             except (OSError,subprocess.SubprocessError):pass
     result["models"]={}
     for key,(_,_,folder,files) in MODELS.items():
@@ -114,7 +114,7 @@ def process(row):
         if not lock.is_file() or lock.stat().st_size>512*1024:raise RuntimeError("Reviewed requirements.extended.lock required")
         if not any(line.strip() and not line.startswith("#") for line in lock.read_text().splitlines()):raise RuntimeError("Empty dependency lock")
         if info["root_free_mib"]<3072+2800:raise RuntimeError("Storage gate: runtime image build requires 5872 MiB free root")
-        run(row,["docker","--context","default","build","--file","Dockerfile.control-tools","--tag","tenrusl-content-factory:1.2.0-rc.2-tools","."],read_env(),"Build hash-locked extended tools image",30,1800)
+        run(row,["docker","--context","default","build","--file","Dockerfile.control-tools","--tag","tenrusl-content-factory:1.2.0-rc.3-tools","."],read_env(),"Build hash-locked extended tools image",30,1800)
         log(row,"Image built. Maintenance activation required; running API/worker unchanged.",100);return
     if service in MODELS:
         if action not in ("install","check"): raise RuntimeError("Model supports install/verification only")
@@ -200,6 +200,29 @@ def request(path):
         if set(row)!={"id","service","action","created"} or row["id"]!=path.stem or row["service"] not in TARGETS or row["action"] not in ACTIONS or not isinstance(row["created"],int) or abs(time.time()-row["created"])>3600: return None
         return row
     except (OSError,ValueError,TypeError): return None
+def claim(path):
+    """Publish a durable status before consuming a request, including invalid input."""
+    if not ID.fullmatch(path.stem): return None
+    if (STATUS/(path.stem+".json")).exists():
+        path.unlink(missing_ok=True)
+        return None
+    row=request(path)
+    if row is None:
+        if not path.exists() and not path.is_symlink(): return None
+        now=int(time.time())
+        row={"id":path.stem,"service":"unknown","action":"unknown","created":now,
+             "updated":now,"state":"FAILED","progress":0,"logs":[],
+             "error_code":"CONFIG"}
+        if not path.is_symlink() and not os.access(path,os.R_OK):
+            row["error_code"]="PERMISSION"
+        log(row,"Permintaan ditolak: format, umur, atau izin file tidak valid. Tidak ada aksi Docker yang dijalankan.")
+        path.unlink(missing_ok=True)
+        return None
+    row.update(state="RUNNING",progress=0,logs=[])
+    log(row,"Agen menerima permintaan; pemeriksaan prasyarat dimulai.",0)
+    path.unlink(missing_ok=True)
+    return row
+
 def main():
     os.chdir(ROOT);os.umask(0o027)
     with (ROOT/".control-agent.lock").open("w") as lock:
@@ -210,23 +233,26 @@ def main():
                 try:
                     row=json.loads(p.read_text())
                     if row["state"]=="RUNNING":
-                        row["state"]="INTERRUPTED";log(row,"Agen terputus. Periksa Docker sebelum mencoba ulang.")
+                        row["state"]="INTERRUPTED";row["error_code"]="INTERRUPTED";log(row,"Agen terputus. Periksa Docker sebelum mencoba ulang.")
                 except (OSError,ValueError,KeyError): pass
         while True:
             inventory()
-            for p in sorted(REQUESTS.glob("*.json"))[:8]:
-                row=request(p)
-                if row and not (STATUS/(row["id"]+".json")).exists():
-                    row.update(state="RUNNING",progress=0,logs=[])
-                    save(row)
-                    p.unlink(missing_ok=True)
-                    try: process(row);row["state"]="SUCCEEDED"
-                    except Exception as ex:
-                        row["state"]="FAILED"
-                        row["error_code"]=classify(str(ex)) if isinstance(ex,(RuntimeError,TimeoutError)) else "NETWORK" if type(ex).__name__ in ("URLError","HTTPError") else "UNKNOWN"
-                        log(row,str(ex) if isinstance(ex,(RuntimeError,TimeoutError)) else type(ex).__name__)
-                    save(row);inventory()
-                else: p.unlink(missing_ok=True)
+            def queue_order(path):
+                try: return path.stat(follow_symlinks=False).st_mtime_ns
+                except OSError: return 0
+            for p in sorted((p for p in REQUESTS.glob("*.json") if ID.fullmatch(p.stem)),key=queue_order)[:8]:
+                row=claim(p)
+                if row is None: continue
+                try:
+                    process(row)
+                    row["state"]="SUCCEEDED"
+                    row["progress"]=100
+                    log(row,"Operasi selesai.")
+                except Exception as ex:
+                    row["state"]="FAILED"
+                    row["error_code"]=classify(str(ex)) if isinstance(ex,(RuntimeError,TimeoutError)) else "NETWORK" if type(ex).__name__ in ("URLError","HTTPError") else "PERMISSION" if isinstance(ex,PermissionError) else "UNKNOWN"
+                    log(row,str(ex) if isinstance(ex,(RuntimeError,TimeoutError)) else type(ex).__name__)
+                save(row);inventory()
             history=sorted((p for p in STATUS.glob("*.json") if ID.fullmatch(p.stem)),key=lambda p:p.stat().st_mtime,reverse=True)
             for p in history[100:]: p.unlink(missing_ok=True)
             time.sleep(3)
