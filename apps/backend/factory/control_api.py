@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from typing import Literal
-from . import auth, db, maintenance, control_secrets, control_assistant
+from . import auth, db, maintenance, control_secrets, control_assistant, integrations, deployment_plan
 
 router=APIRouter(prefix="/api/control")
 HERE=Path(__file__).parent
@@ -39,11 +39,11 @@ def ui():
 
 @router.get("/guide",dependencies=[Depends(auth.require_admin)],include_in_schema=False)
 def guide():
-    return FileResponse(HERE/"guides"/"20-smart-installer.md",media_type="text/plain; charset=utf-8")
+    return FileResponse(HERE/"guides"/"22-profiles-integrations.md",media_type="text/plain; charset=utf-8")
 
 @router.get("/ui/{name}",include_in_schema=False)
 def assets(name:str):
-    types={"control.js":"text/javascript","operation-state.mjs":"text/javascript","control.css":"text/css","studio.svg":"image/svg+xml"}
+    types={"control.js":"text/javascript","operation-state.mjs":"text/javascript","control.css":"text/css","studio.svg":"image/svg+xml","icons.mjs":"text/javascript","workspace.svg":"image/svg+xml"}
     if name not in types: raise HTTPException(404)
     return FileResponse(HERE/"control_ui"/name,media_type=types[name])
 
@@ -64,7 +64,9 @@ def status():
         if kind=="service":
             row.update(state=a.get("services",{}).get(key,"UNKNOWN") if a["online"] else "AGENT_OFFLINE", probe=monitor.get(key,{}).get("status","NOT_CONFIGURED"),dashboard=monitor.get(key,{}).get("dashboard",""))
             if key=="llama": row["probe"]="REACHABLE" if assistant=="LOCAL_READY" else "NOT_READY"
-            if key in control_secrets.KEYS: row["credential_configured"]=bool(control_secrets.token(key) if control_secrets.token(key) is not None else os.getenv("MONITOR_"+key.upper()+"_TOKEN"))
+            if key in control_secrets.KEYS:
+                saved=control_secrets.token(key)
+                row["credential_configured"]=bool(saved if saved is not None or key=="n8n" else os.getenv("MONITOR_"+key.upper()+"_TOKEN"))
         elif kind=="build": row["state"]=a.get("tools_pack","UNKNOWN") if a["online"] else "AGENT_OFFLINE"
         elif kind=="model": row["state"]=a.get("models",{}).get(key,"UNKNOWN") if a["online"] else "AGENT_OFFLINE"
         elif kind=="runtime":
@@ -206,6 +208,7 @@ async def backup_loop():
                 with db.tx(True) as d: db.event(d,"BACKUP_ERROR",type(e).__name__)
 
 class GatewayCredential(BaseModel):
+    model_config={"extra":"forbid"}
     token:str=Field(max_length=4000)
 
 @router.put("/gateway/{key}",dependencies=[Depends(auth.require_admin)])
@@ -214,11 +217,65 @@ def gateway(key:str,payload:GatewayCredential):
     if any(ord(x)<33 or ord(x)>126 for x in payload.token): raise HTTPException(422,"Token must not contain whitespace/control characters")
     try: control_secrets.save(key,payload.token)
     except OSError: raise HTTPException(503,"Credential storage unavailable")
-    with db.tx(True) as d: db.event(d,"GATEWAY_CREDENTIAL_UPDATED",key+" monitor-only")
+    with db.tx(True) as d: db.event(d,"GATEWAY_CREDENTIAL_UPDATED",key+" integration credential")
     return {"saved":True}
 
 @router.post("/gateway/{key}/check",dependencies=[Depends(auth.require_admin)])
 def gateway_check(key:str):
     if key not in control_secrets.KEYS: raise HTTPException(404)
+    if key=="n8n": return integrations.workflow_list()
     from . import monitor
     return monitor.probe(key,force_default=True)
+
+
+def plan_context(a):
+    cap=a if a.get("online") and a.get("docker_ready") else {}
+    present=[k for k,v in a.get("services",{}).items() if v in ("HEALTHY","RUNNING","EXITED","UNHEALTHY","CREATED")]
+    present += [k for k,v in a.get("models",{}).items() if v=="FILES_PRESENT"]
+    if a.get("tools_pack")=="IMAGE_BUILT": present.append("tools-pack")
+    return {"capacity":cap,"present":present,"enabled":[k for k,v in a.get("services",{}).items() if v in ("HEALTHY","RUNNING")],"prerequisites":a.get("prerequisites",{}),"cold":False}
+
+@router.get("/profiles",dependencies=[Depends(auth.require_admin)])
+def profiles():
+    a=agent(); context=plan_context(a)
+    return {"profiles":[deployment_plan.plan(p,**context) for p in deployment_plan.PROFILES],
+            "current":a.get("profile","unknown"),"scope":"Preflight estimates; CLI provisions fresh profiles. Existing DB/profile is not silently migrated."}
+
+class SelectionPlan(BaseModel):
+    model_config={"extra":"forbid"}
+    services:list[str]=Field(min_length=1,max_length=8)
+
+@router.post("/selection-plan",dependencies=[Depends(auth.require_admin)])
+def selection_plan(payload:SelectionPlan):
+    if any(k not in SERVICES for k in payload.services): raise HTTPException(422,"Unknown component")
+    a=agent();p=a.get("profile","lite")
+    if p not in deployment_plan.PROFILES: p="lite"
+    return deployment_plan.plan(p,selection=payload.services,**plan_context(a))
+
+@router.get("/connections/{key}",dependencies=[Depends(auth.require_admin)])
+def connection(key:str):
+    if key=="llama":
+        ready=control_assistant.availability()=="LOCAL_READY"
+        return {"status":"REACHABLE" if ready else "NOT_READY","detail":"Local assistant readiness; inference not tested"}
+    if key not in ("n8n","9router","freellmapi","ollama","searxng"): raise HTTPException(404)
+    from . import monitor
+    return monitor.probe(key,force_default=True)
+
+@router.get("/connections",dependencies=[Depends(auth.require_admin)])
+def connections():
+    return integrations.checks()
+
+class StarterImport(BaseModel):
+    name:Literal["01-manual-draft.json","02-schedule-draft.json","03-health-check.json"]
+    confirm:Literal[True]
+
+@router.post("/n8n/starter",dependencies=[Depends(auth.require_admin)])
+def n8n_starter(payload:StarterImport):
+    result=integrations.import_starter(payload.name)
+    with db.tx(True) as d: db.event(d,"N8N_STARTER",payload.name+" "+result["status"])
+    return result
+
+@router.get("/n8n/template/{name}",dependencies=[Depends(auth.require_admin)])
+def n8n_template(name:str):
+    if name not in integrations.TEMPLATES: raise HTTPException(404)
+    return FileResponse(integrations.WORKFLOWS/name,filename=name,media_type="application/json")

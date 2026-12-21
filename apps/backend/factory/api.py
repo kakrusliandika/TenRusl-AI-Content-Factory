@@ -31,7 +31,7 @@ async def lifespan(app):
         task.cancel()
         with contextlib.suppress(asyncio.CancelledError): await task
 
-app=FastAPI(title="TenRusl AI Content Factory",version="1.2.0-rc.3",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
+app=FastAPI(title="TenRusl AI Content Factory",version="1.3.0",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 app.include_router(control_api.router)
 Admin=Annotated[str,Depends(auth.require_admin)]
 Submit=Annotated[str,Depends(auth.require_submit)]
@@ -76,7 +76,7 @@ def logout(request:Request,response:Response,_:Admin):
 
 @app.get("/api/me")
 def me(_:Admin):
-    return {"username":c.ADMIN_USER,"version":"1.2.0-rc.3"}
+    return {"username":c.ADMIN_USER,"version":"1.3.0"}
 
 @app.get("/api/openapi")
 def schema(_:Admin):

@@ -1,4 +1,4 @@
-# Workflow catalog — actual vs planned
+# 🧩 Katalog workflow v1.3.0 — aktual vs rencana
 | # | Workflow | Status |
 |---|---|---|
 | 1 | Master orchestrator | Partial: manual and schedule draft JSON |
@@ -22,3 +22,5 @@
 | 19 | Error recovery | Backend lease/manual retry |
 | 20 | Notification | Planned |
 Additional importable workflow: 03-health-check.json. Existing three JSON files are retained. No claim of twenty executable workflows.
+
+Control Center → Connections mendukung daftar workflow via n8n API key dan import starter inactive. Header Auth untuk Manual/Daily Draft memakai Factory AUTOMATION_TOKEN, bukan n8n key. Uji manual; schedule tidak aktif otomatis. Tidak ada approval/publish melalui automation token.

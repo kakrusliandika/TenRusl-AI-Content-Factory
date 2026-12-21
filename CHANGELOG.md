@@ -27,3 +27,16 @@
 - Stage progress, bounded retry on missing operation status, resumption without duplicate submission, safe log preservation, failed/interrupted diagnostics.
 - Host/API spool handoff: private directory traversal, no-secret readable request mode, status before unlink, stable rejection history and queued operation history.
 - New API and JS transition regression tests; browser and Rust build are required release gates, not yet executed locally. Generated outdated WASM binaries omitted.
+
+## 1.3.0 — Profiles, automation and integration control
+- Six profiles (mini, lite, core compatibility, standard, full-ai, full-components), cumulative root/data/RAM/CPU preflight and explicit prerequisite/partial status.
+- Shared capacity planner for host and admin-only panel, including selected-component preflight; separate filesystem estimates and no auto-prune.
+- n8n fixed internal API key, sanitized workflow list, inactive starter import without silent duplicate overwrite; internal gateway credentials restricted.
+- Local bounded Factory CLI, legacy compatible MCP stdio bridge, and automation skill; scoped token, explicit draft confirmation, no host shell or publish tool.
+- New profile, connectivity and automation views; configuration dialogs, original SVG illustrations and icon set, responsive CSS, inherited RC.3 operation recovery and SQLite snapshots.
+- Source package version bump and updated deployment guides, 17 new offline regression tests. Docker/real browser/Rust/postgres/live n8n and model acceptance still required.
+
+### v1.3.0 — dokumentasi dan deployment synchronization
+- Seluruh panduan aktif OS, VPS/cloud, Codespaces, install/profile, operasi dan security ditinjau; embedded guides sama byte-for-byte.
+- Compose overlay reference, bounded PostgreSQL/Caddy logging/resource, timezone n8n, fresh Instabox model path, manager config-check dan CI deployment regressions.
+- Versi aplikasi tetap 1.3.0; audit historis dipertahankan. Live deployment masih release gate.

@@ -6,7 +6,7 @@
 
 Produksi konten dari brief hingga video siap direview, dengan otomasi lokal, manajemen komponen melalui web panel, dan infrastruktur yang dapat Anda kendalikan sendiri.
 
-![Version](https://img.shields.io/badge/version-1.2.0--rc.3-2563eb?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.3.0-2563eb?style=flat-square)
 ![Status](https://img.shields.io/badge/status-release%20candidate-f59e0b?style=flat-square)
 ![Rust](https://img.shields.io/badge/Rust-WASM-000000?style=flat-square&logo=rust)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
@@ -24,11 +24,11 @@ Produksi konten dari brief hingga video siap direview, dengan otomasi lokal, man
 </div>
 
 > [!IMPORTANT]
-> **v1.2.0-rc.3 adalah release candidate, bukan rilis stable atau sertifikasi production.** Paket ini menyediakan source code, bukan image siap jalan yang telah diuji pada seluruh VPS. Build Rust/WASM, Docker staging, browser, systemd, PostgreSQL, dan inferensi AI lokal nyata masih memerlukan validasi. Lihat [VALIDATION.txt](VALIDATION.txt) dan [laporan audit](AUDIT-AND-VALIDATION.md).
+> **v1.3.0 adalah paket source untuk validasi staging, bukan sertifikasi production.** Paket ini menyediakan source code, bukan image siap jalan yang telah diuji pada seluruh VPS. Build Rust/WASM, Docker staging, browser, systemd, PostgreSQL, dan inferensi AI lokal nyata masih memerlukan validasi. Lihat [VALIDATION.txt](VALIDATION.txt) dan [laporan audit](AUDIT-AND-VALIDATION.md).
 
 ### ⚡ Quick Start
 
-Setelah Docker, Compose, Python dan source **RC.3** tersedia:
+Setelah Docker, Compose, Python dan source **v1.3.0** tersedia:
 
 ```bash
 bash install.sh --profile lite --check-only
@@ -43,7 +43,7 @@ Buka panel lokal pada port 8000, atau gunakan SSH tunnel jika berada di VPS. Pan
 ## 📚 Daftar Isi
 
 - [🎯 Tentang Proyek](#tentang)
-- [✨ Fitur Utama dan Perubahan RC.3](#fitur)
+- [✨ Fitur Utama dan Perubahan v1.3.0](#fitur)
 - [🏗️ Arsitektur dan Alur Produksi](#arsitektur)
 - [💻 Persyaratan Sistem dan Profil](#persyaratan)
 - [🚀 Instalasi Lengkap](#instalasi)
@@ -96,7 +96,9 @@ Dirancang untuk kreator konten, developer, homelab dan VPS CPU yang mengutamakan
 | 📝 Script Review | Draft template atau naskah AI Ollama opsional; edit sebelum render |
 | 🎞️ Media Worker | Video tipografi 16:9 dan 9:16, audio opsional eSpeak NG, subtitle SRT, QC FFprobe |
 | 📤 Publishing | Ekspor manual enam platform, catatan publikasi; YouTube private upload via CLI opsional |
-| 🎨 Web Panel | Rust/WASM, Axum, tema terang/gelap/sistem, desain flat vector |
+| 🎨 Web Panel | Rust/WASM, Axum, tema terang/gelap/sistem, desain flat vector original |
+| 🔌 Koneksi & otomasi | n8n API key, daftar workflow, starter import, MCP/CLI dan skill lokal |
+| 💻 Profil & kapasitas | Estimasi cold/warm, disk root dan data, CPU dan RAM sebelum provisioning |
 | 🧩 App Manager | Install/check/start/stop/restart komponen yang didukung; antrean batch |
 | 📋 Operation History | ID operasi, progres tahap, log aman, status gagal/interrupted dan diagnosis |
 | 🤖 Smart Installer | Preflight, core, agen systemd dan percobaan setup AI lokal sesuai resource |
@@ -104,7 +106,7 @@ Dirancang untuk kreator konten, developer, homelab dan VPS CPU yang mengutamakan
 | 💾 Backup Center | Snapshot logis SQLite SQL/JSON, otomatis/manual dan restore terjaga |
 | 🔐 Account Security | Ubah password admin, pembatalan seluruh sesi, autentikasi dan CSRF |
 
-### 🎨 Yang baru pada v1.2.0-rc.3
+### 🎨 Yang baru pada v1.3.0
 
 - Visual flat vector original dengan navigasi lebih terstruktur, kartu kategori, pencarian dan status resource.
 - Pemisahan panel produksi, App Manager, riwayat operasi, backup dan keamanan.
@@ -113,9 +115,12 @@ Dirancang untuk kreator konten, developer, homelab dan VPS CPU yang mengutamakan
 - Status RUNNING atau FAILED ditulis sebelum request dihapus; riwayat mencakup antrean.
 - Polling terbatas tanpa mengulang POST instalasi ketika status sementara tidak ditemukan.
 - Maksimal delapan request pending; tidak ada instalasi massal Ollama.
-- Artefak WASM lama tidak disertakan: bangun ulang panel dari source RC.3.
+- Preflight kumulatif enam profil, termasuk pilihan multi-komponen dari panel.
+- Integrasi n8n API key, daftar workflow dan impor starter inactive; CLI, MCP stdio, dan skill otomasi lokal.
+- Modal konfigurasi token dan port SSH dashboard; halaman Profil & kapasitas serta Koneksi & otomasi.
+- Artefak WASM lama tidak disertakan: bangun ulang panel dari source v1.3.0.
 
-Detail: [Changelog](CHANGELOG.md) · [Panduan RC.3](docs/21-flat-vector-and-queue.md).
+Detail: [Changelog](CHANGELOG.md) · [Profil dan integrasi v1.3.0](docs/22-profiles-integrations.md).
 
 <a id="arsitektur"></a>
 ## 🏗️ Arsitektur Sistem
@@ -170,22 +175,16 @@ Pipeline template tidak mengubah brief menjadi riset/naskah AI mendalam. Gunakan
 
 ### 🖥️ Profil deployment
 
-| Profil | Database | Worker CPU / RAM limit | RAM host rekomendasi | CPU rekomendasi | Disk kosong target untuk build |
-| --- | --- | --- | --- | --- | --- |
-| 🟢 Lite | SQLite | 1 CPU / 2 GiB | 4+ GiB | 2+ | 10+ GiB |
-| 🔵 Core | PostgreSQL | 2 CPU / 2 GiB | 8+ GiB | 4+ | 15+ GiB |
-| 🟣 Standard | PostgreSQL | 4 CPU / 4 GiB | 16+ GiB | 4+ | 25+ GiB |
+| Profil | Database | Worker CPU / RAM | Min. Docker CPU | Min. Docker RAM | Cold root | Data |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 🟢 Mini | SQLite | 1 / 1 GiB | 1 | 2 GiB | 6.0 GiB | 2.0 GiB |
+| 🔵 Lite | SQLite | 1 / 2 GiB | 1 | 3 GiB | 6.0 GiB | 2.0 GiB |
+| 🔷 Core (kompatibilitas) | PostgreSQL | 2 / 2 GiB | 2 | 4 GiB | 7.0 GiB | 2.0 GiB |
+| 🟣 Standard | PostgreSQL | 2 / 2 GiB | 4 | 8 GiB | 10.4 GiB | 2.5 GiB |
+| 🤖 Full AI | PostgreSQL | 2 / 2 GiB | 4 | 12 GiB | 21.6 GiB | 5.7 GiB |
+| 🧩 Full Components | PostgreSQL | 4 / 4 GiB | 4 | 16 GiB | 22.2 GiB | 6.0 GiB |
 
-Angka merupakan target perencanaan, **bukan benchmark atau jaminan** bahwa build selalu muat. Disk tambahan diperlukan untuk model, volume aplikasi, cache, video dan backup.
-
-| Gate Lite | Ambang |
-| --- | --- |
-| Docker tersedia | Minimal 1 CPU dan 2 GiB RAM Docker |
-| Cold build | Minimal 6 GiB ruang kosong sesuai preflight |
-| Image core sudah tersedia | Minimal 3 GiB ruang kosong |
-| AI lokal | Minimal 4 GiB RAM Docker serta 2.5 GiB RAM host tersedia |
-| Budget image AI | Cadangan root 3 GiB + budget 1500 MiB |
-| Budget model AI | Cadangan disk model 2 GiB + budget 512 MiB |
+Angka dibulatkan ke atas; nilai presisi dihitung saat preflight. Cadangan sudah termasuk, perkiraan model Ollama 2 GiB (dapat berubah). Satu filesystem wajib mencukupi **jumlah root + data**; bila terpisah, kedua gate harus lulus. Lite dan core dapat mencoba AI diagnosis opsional (+1500 MiB image, +512 MiB model, minimal 4 GiB Docker RAM dan 2,5 GiB RAM host tersedia). Untuk semua profil jalankan --check-only dahulu. Lihat [22 — Profiles & Integrations](docs/22-profiles-integrations.md).
 
 > [!WARNING]
 > Peak penggunaan disk bisa lebih besar daripada ukuran download OCI, terutama ketika ekstraksi image dan build Rust. Swap tidak menambah kapasitas CPU/RAM fisik. Jangan mengaktifkan seluruh model/layanan berat bersamaan.
@@ -257,7 +256,7 @@ git log -1 --oneline
 ```
 
 > [!NOTE]
-> Git clone mengambil branch default yang benar-benar dipublikasikan. ZIP RC.3 ini tidak otomatis mengubah repository GitHub. Gunakan commit/tag RC.3 yang sudah direview setelah tersedia, atau ekstrak ZIP RC.3 ke direktori baru. Jangan menganggap tag ada tanpa verifikasi. Jalankan instruksi berikut terhadap source RC.3.
+> Git clone mengambil branch default yang benar-benar dipublikasikan. ZIP v1.3.0 ini tidak otomatis mengubah repository GitHub. Gunakan commit/tag v1.3.0 yang sudah direview setelah tersedia, atau ekstrak ZIP v1.3.0 ke direktori baru. Jangan menganggap tag ada tanpa verifikasi. Jalankan instruksi berikut terhadap source v1.3.0.
 
 Bagi pengguna ZIP, dari direktori hasil ekstraksi:
 
@@ -295,6 +294,7 @@ Perintah terakhir mencetak password **bootstrap** — lihat hanya pada terminal 
 
 | Perintah | Keterangan |
 | --- | --- |
+| `bash install.sh --profile mini` | SQLite, core ringan + agen; tanpa AI otomatis |
 | `bash install.sh --profile lite` | Core + percobaan setup agen dan AI lokal |
 | `bash install.sh --profile lite --check-only` | Preflight tanpa membuat config |
 | `bash install.sh --profile lite --prepare-only` | Buat config/rahasia, tanpa start |
@@ -303,7 +303,14 @@ Perintah terakhir mencetak password **bootstrap** — lihat hanya pada terminal 
 | `bash install.sh --profile lite --n8n` | Opt-in n8n pada instalasi baru |
 | `bash install.sh --profile lite --port 8001` | Port panel berbeda pada instalasi baru |
 | `bash install.sh --profile core` | Profil PostgreSQL |
-| `bash install.sh --profile standard` | Profil kapasitas lebih besar |
+| `bash install.sh --profile standard` | PostgreSQL + n8n + AI diagnosis lokal |
+| `bash install.sh --profile full-ai --check-only` | Audit kumulatif AI dan resource, tanpa perubahan |
+| `bash install.sh --profile full-ai` | Semua target AI terkelola, setelah prasyarat terpenuhi |
+| `bash install.sh --profile full-components --check-only` | Audit seluruh target terkelola |
+| `bash install.sh --profile full-components` | Maksimal komponen terkelola + model/media/riset yang didukung |
+| `bash install.sh --profile full-components --allow-partial` | Skip prasyarat yang belum disiapkan, tetap wajib lulus gate kapasitas profil penuh |
+
+Alias `--profile "full ai"`, `--profile "full komponen"`, `--profile full ai` dan `--profile full komponen` didukung. Gunakan bentuk hyphen untuk skrip/CI. Full tidak berarti akun OAuth, ComfyUI, Postiz, atau semua adapter pipeline otomatis berfungsi. Lihat daftar manual pada preflight.
 
 Konfigurasi `.env` yang sudah ada dipertahankan; flag mode/profil/port tidak menimpa konfigurasi lama secara diam-diam. Jangan migrasikan SQLite ke PostgreSQL dengan hanya mengganti satu variabel.
 
@@ -317,6 +324,7 @@ Pasang [Docker Desktop](https://docs.docker.com/desktop/), Git dan Python. Docke
 ```powershell
 git clone https://github.com/kakrusliandika/TenRusl-AI-Content-Factory.git
 cd TenRusl-AI-Content-Factory
+.\install.ps1 --profile lite --skip-host-agent --skip-ai --check-only
 .\install.ps1 --profile lite --skip-host-agent --skip-ai
 py -3 scripts/manage.py credentials
 ```
@@ -324,6 +332,7 @@ py -3 scripts/manage.py credentials
 **macOS (core-only):**
 
 ```bash
+bash install.sh --profile lite --skip-host-agent --skip-ai --check-only
 bash install.sh --profile lite --skip-host-agent --skip-ai
 python3 scripts/manage.py credentials
 ```
@@ -342,7 +351,7 @@ findmnt /data
 sudo mkdir -p /data/projects
 sudo chown "$(id -u):$(id -g)" /data/projects
 cd /data/projects
-# Clone commit RC.3 yang telah dipublikasikan, atau ekstrak ZIP source RC.3 di sini.
+# Clone commit v1.3.0 yang telah dipublikasikan, atau ekstrak ZIP source v1.3.0 di sini.
 ```
 
 Masuk ke direktori source yang baru, lalu:
@@ -443,14 +452,14 @@ Ganti domain contoh dengan milik Anda. Mode ini mengaktifkan overlay Caddy dan c
 | 💾 Backup | Snapshot, jadwal, download dan restore |
 | 🔐 Keamanan akun | Ganti password dan sesi |
 
-Control Center: `/api/control/ui`; bagian `#apps`, `#operations`, `#backup`, `#security`. Halaman produksi dibangun dari Rust/WASM. Tampilan responsif perlu diverifikasi pada browser perangkat target; tidak ada klaim lulus visual E2E RC.3.
+Control Center: `/api/control/ui`; bagian `#apps`, `#profiles`, `#connections`, `#operations`, `#backup`, `#security`. Halaman produksi dibangun dari Rust/WASM. Tampilan responsif perlu diverifikasi pada browser perangkat target; tidak ada klaim lulus visual E2E v1.3.0.
 
 ### 🖱️ Instalasi melalui klik
 
 1. Login sebagai admin dan buka **App Manager**.
 2. Pastikan agen host online dan Docker ready.
 3. Pilih komponen yang didukung, lihat resource, klik **Instal**.
-4. Konfirmasi operasi. Modal menampilkan status, tahap, log dan ID.
+4. Modal menampilkan estimasi kumulatif sebelum tombol Jalankan diaktifkan. Jika HOLD, perbaiki resource atau prasyarat. Setelah submit terlihat status, tahap, log dan ID.
 5. Tunggu terminal state. Modal dapat ditutup tanpa membatalkan operasi.
 6. Jika error, lihat diagnosis standar atau AI lokal bila tersedia.
 7. Gunakan **Lanjut pantau** atau **Riwayat** jika status terputus; jangan langsung mengulang POST.
@@ -465,11 +474,13 @@ Progres adalah tahapan operasi yang diketahui, bukan persentase byte download re
 
 ### 🤖 AI dan otomasi
 
-| Komponen | Status RC.3 | Lingkup |
+| Komponen | Status v1.3.0 | Lingkup |
 | --- | --- | --- |
 | llama.cpp | 🟢 | AI diagnosis lokal, model kecil pinned |
 | Ollama | 🟢 | Lifecycle setelah image/model direview; download model manual; mode naskah lokal |
-| n8n | 🟢 | Lifecycle + tiga workflow starter; konfigurasi credential manual |
+| n8n | 🟢 | Lifecycle + API key, baca workflow, impor starter inactive; credential Factory dipasang di n8n |
+| MCP stdio / Factory CLI | ✅ | Bridge lokal dengan token scope automation; health, status, draft dengan konfirmasi |
+| Skill Automation | ✅ | Instruksi lokal dan workflow review, tanpa eksekusi shell |
 | 9Router | 🟢 / 🟡 | Lifecycle, token monitor; tidak digunakan untuk inferensi Factory |
 | FreeLLMAPI | 🟢 / 🟡 | Lifecycle, token monitor; tidak digunakan untuk inferensi Factory |
 | Pydantic AI | 🟡 | Extended pack, belum agent pipeline penuh |
@@ -585,11 +596,21 @@ Storage core menggunakan volume `factory_data` di mount `/data` container. Model
 | [03-health-check.json](workflows/n8n/03-health-check.json) | Cek health FastAPI |
 
 1. Instal/start n8n, buat akun owner melalui dashboard privat.
-2. Impor JSON dari `workflows/n8n/` dalam keadaan inactive.
+2. Di Control Center → Koneksi & otomasi, klik Konfigurasi API n8n dan masukkan API key n8n (bukan AUTOMATION_TOKEN Factory). Uji koneksi, lihat daftar workflow, lalu impor starter inactive satu per satu; login n8n langsung jika ingin mengatur credential. Alternatif: impor file JSON lokal.
 3. Buat Generic Credential → Header Auth: nama `Authorization`, nilai `Bearer <AUTOMATION_TOKEN>` dari config privat. Jangan commit token ke JSON atau menempelkannya ke chat.
 4. Pilih credential pada node HTTP Request; arahkan ke `http://api:8000/api/jobs` dari jaringan Compose.
 5. Uji workflow health dulu, kemudian satu manual draft dengan brief asli.
 6. Aktifkan schedule hanya setelah verifikasi, dan pertahankan approval manusia.
+
+### 🧠 MCP, skill dan CLI
+
+```bash
+python3 scripts/factory_cli.py health
+python3 scripts/factory_cli.py --port 18001 health
+python3 scripts/factory_mcp.py
+```
+
+Gunakan `FACTORY_CLI_PORT` dan `FACTORY_AUTOMATION_TOKEN` di secret manager client atau input privat di shell. MCP kompatibel dengan handshake protokol 2025-11-25; tidak mengklaim dukungan semua client/protokol terbaru. Lihat [skill](skills/custom/factory-automation/SKILL.md) dan [kontrak integrasi](docs/22-profiles-integrations.md). Tidak ada tool approval/publish atau shell host.
 
 ### 🔌 API utama
 
@@ -608,6 +629,11 @@ Storage core menggunakan volume `factory_data` di mount `/data` container. Model
 | GET | `/api/system`, `/api/monitor`, `/api/logs` | Monitoring admin |
 | POST | `/api/control/operations` | Antre aksi komponen admin |
 | GET | `/api/control/operations/{id}` | Status operasi |
+| GET | `/api/control/profiles` | Estimasi profil berdasarkan heartbeat agen |
+| POST | `/api/control/selection-plan` | Preflight pilihan komponen tanpa side effect |
+| GET | `/api/control/connections` | Probe dan workflow n8n, tanpa data node/secret |
+| PUT | `/api/control/gateway/{key}` | Simpan/hapus token internal |
+| POST | `/api/control/n8n/starter` | Impor starter inactive dengan konfirmasi |
 | POST | `/api/control/operations/{id}/diagnose` | Diagnosis |
 | POST | `/api/control/backups`, `/api/control/restore` | Snapshot dan restore |
 | POST | `/api/control/password` | Rotasi password |
@@ -745,7 +771,7 @@ Agen host dan manager merupakan lifecycle terpisah. `stop` container tidak otoma
 
 ### 🧯 Khusus operasi RC.2 yang hilang
 
-RC.3 mengatasi kemungkinan mismatch UID/GID file request, penghapusan request tanpa status, serta race API ketika status dipindahkan. Request tidak berisi secret; izin baca file diperbaiki di dalam spool yang tetap privat. Request lama yang telah hilang tidak otomatis muncul kembali.
+RC.3 (dipertahankan v1.3.0) mengatasi kemungkinan mismatch UID/GID file request, penghapusan request tanpa status, serta race API ketika status dipindahkan. Request tidak berisi secret; izin baca file diperbaiki di dalam spool yang tetap privat. Request lama yang telah hilang tidak otomatis muncul kembali.
 
 ```bash
 docker ps -a --filter label=com.docker.compose.project=tenrusl-factory
@@ -754,7 +780,7 @@ sudo stat -c '%a %u:%g %n' control-spool control-spool/requests control-spool/st
 sudo journalctl -u tenrusl-control-agent.service -n 30 --no-pager
 ```
 
-Verifikasi service nyata sebelum mencoba instalasi lagi. Lihat [panduan antrean RC.3](docs/21-flat-vector-and-queue.md).
+Verifikasi service nyata sebelum mencoba instalasi lagi. Lihat [panduan antrean v1.3.0](docs/21-flat-vector-and-queue.md).
 
 <a id="upgrade"></a>
 ## 📦 Upgrade dan Uninstall
@@ -765,7 +791,7 @@ Verifikasi service nyata sebelum mencoba instalasi lagi. Lihat [panduan antrean 
 2. Tinjau commit/ZIP release, periksa kapasitas dan manifest.
 3. Simpan backup terverifikasi config, database/media, model dan volume service.
 4. Stage source release baru di direktori terpisah; review overlay lama, schema dan image tag.
-5. Stop agen saat maintenance, build image RC.3 dan uji isolated staging; jangan menggunakan WASM atau extended image versi lama.
+5. Stop agen saat maintenance, build image v1.3.0 dan uji isolated staging; jangan menggunakan WASM atau extended image versi lama.
 6. Migrasikan dengan rencana yang direview; start core dan agen dari source yang sama.
 7. Uji login, health, antrean, render, backup/restore dan fungsi opsional.
 8. Siapkan rollback; jangan overwrite live project tanpa rencana.
@@ -810,21 +836,21 @@ node --test tests/test_operation_state.mjs
 
 Node hanya diperlukan untuk pengujian JS, bukan runtime panel. Setelah dependency browser dan Chromium yang kompatibel tersedia, ikuti [panduan test](docs/18-testing.md) dan jalankan `python tests/browser_smoke.py` serta `python tests/browser_control.py` di workspace test.
 
-### 📋 Status validasi source RC.3
+### 📋 Status validasi source v1.3.0
 
 | Pemeriksaan | Hasil baseline |
 | --- | --- |
 | Python compileall | ✅ Lulus |
-| Python unittest | ✅ 19 tes lulus, termasuk render FFmpeg lokal dan regresi operasi |
+| Python unittest | ✅ 41 tes lulus; 1 tes matrix Compose aktual dilewati karena Docker CLI tidak tersedia |
 | Node state-machine | ✅ 4 tes lulus |
 | Syntax Bash dan JavaScript | ✅ Lulus |
 | HTML IDs/asset dan SVG | ✅ Pemeriksaan statis lulus |
 | Rust/WASM dan Axum build | ⏳ Belum dijalankan pada workspace audit |
 | Chromium E2E | ⏳ Terblokir karena binary browser tidak tersedia |
-| Docker build/pull/up, systemd, model nyata | ⏳ Belum diuji pada RC.3 |
+| Docker build/pull/up, systemd, model nyata | ⏳ Belum diuji pada v1.3.0 |
 | PostgreSQL, lintas OS dan load | ⏳ Belum diuji |
 
-Data validasi berasal dari [VALIDATION.txt](VALIDATION.txt), tanggal 21 Desember 2026. Pembaruan dokumentasi saja tidak memperluas bukti kelulusan.
+Data validasi berasal dari [VALIDATION.txt](VALIDATION.txt), tanggal 21 Desember 2026. Pengujian n8n API dan MCP menggunakan mock/offline contract; tidak mengklaim akun atau inference live.
 
 ### ✅ Checklist sebelum production
 
@@ -894,16 +920,19 @@ TenRusl-AI-Content-Factory/
 | 🧯 Troubleshooting | [11 — Troubleshooting](docs/11-troubleshooting.md) |
 | 📋 Coverage | [12 — Feature coverage](docs/12-feature-coverage.md) |
 | 🧩 Integrasi | [13 — Control Center](docs/13-control-center.md) |
+| 🧩 Katalog workflow | [14 — Workflow Catalog](docs/14-workflow-catalog.md) |
 | 🧪 Pengujian | [18 — Testing](docs/18-testing.md) |
 | 📦 Upgrade | [19 — Upgrade](docs/19-control-center-upgrade.md) |
 | 🚀 Smart Installer | [20 — Smart Installer](docs/20-smart-installer.md) |
-| 🎨 RC.3 dan antrean | [21 — Flat Vector & Queue](docs/21-flat-vector-and-queue.md) |
+| 🎨 Flat vector dan antrean | [21 — Flat Vector & Queue](docs/21-flat-vector-and-queue.md) |
+| 🧩 v1.3.0 | [22 — Profiles & Integrations](docs/22-profiles-integrations.md) |
+| 🧭 Referensi deployment | [23 — Deployment Reference](docs/23-deployment-reference.md) · [Compose overlays](deploy/README.md) |
 
 **Panduan per OS:** [Debian](docs/02-local-installation/debian.md) · [Ubuntu](docs/02-local-installation/ubuntu.md) · [Kali](docs/02-local-installation/kali.md) · [Linux Mint](docs/02-local-installation/mint.md) · [Fedora](docs/02-local-installation/fedora.md) · [Rocky](docs/02-local-installation/rocky.md) · [AlmaLinux](docs/02-local-installation/alma.md) · [RHEL](docs/02-local-installation/rhel.md) · [Windows 10](docs/02-local-installation/windows-10.md) · [Windows 11](docs/02-local-installation/windows-11.md) · [macOS Intel](docs/02-local-installation/macos-intel.md) · [macOS ARM64](docs/02-local-installation/macos-arm64.md).
 
 **Panduan per cloud:** [AWS](docs/04-cloud-deployment/aws.md) · [Google Cloud](docs/04-cloud-deployment/google.md) · [Azure](docs/04-cloud-deployment/azure.md) · [Oracle](docs/04-cloud-deployment/oracle.md) · [Alibaba](docs/04-cloud-deployment/alibaba.md) · [DigitalOcean](docs/04-cloud-deployment/digitalocean.md) · [Hetzner](docs/04-cloud-deployment/hetzner.md) · [Contabo](docs/04-cloud-deployment/contabo.md) · [Vultr](docs/04-cloud-deployment/vultr.md) · [Linode](docs/04-cloud-deployment/linode.md) · [OVH](docs/04-cloud-deployment/ovh.md) · [Provider lainnya](docs/04-cloud-deployment/other.md). 
 
-Dokumen awal dapat memuat istilah versi sebelumnya. Untuk RC.3, utamakan panduan Smart Installer, Flat Vector & Queue dan source aktual. Build WASM source RC.3 wajib.
+Dokumen awal dapat memuat istilah versi sebelumnya. Untuk v1.3.0, utamakan panduan Smart Installer, Flat Vector & Queue dan source aktual. Build WASM source v1.3.0 wajib.
 
 <a id="roadmap"></a>
 ## 🗺️ Roadmap
@@ -911,9 +940,10 @@ Dokumen awal dapat memuat istilah versi sebelumnya. Untuk RC.3, utamakan panduan
 - [x] Core local-first, template, review, render dan ekspor.
 - [x] Control Center dasar, lifecycle komponen terpilih, log operasi.
 - [x] Smart Installer dengan asisten AI lokal bersyarat.
-- [x] Desain flat vector RC.3 dan perbaikan state antrean.
+- [x] Desain flat vector v1.3.0 dan perbaikan state antrean.
 - [x] Snapshot logis SQLite dan rotasi password.
-- [ ] Validasi live RC.3 lintas VPS dan browser.
+- [x] Preflight full, n8n workflow API, bridge MCP/CLI dan skill lokal.
+- [ ] Validasi live v1.3.0 lintas VPS dan browser.
 - [ ] Pipeline multimedia Piper/Whisper/VAD dan sumber riset fungsional.
 - [ ] Policy kuota/storage lebih lengkap dan retensi seluruh artefak.
 - [ ] Adapter storage/cloud/social resmi dan analytics.
@@ -932,7 +962,7 @@ Untuk masalah instalasi: sertakan versi/commit, OS/arsitektur, RAM, CPU Docker, 
 
 ## 📜 Lisensi dan Kredit
 
-Source paket RC.3 ini belum menyertakan file `LICENSE` tingkat repository. Jangan mengasumsikan lisensi MIT/Apache untuk keseluruhan proyek hanya karena repository dapat dibaca publik. Hubungi maintainer untuk izin penggunaan dan distribusi. Rust, Python, FastAPI, FFmpeg, Docker, n8n, model dan komponen lain tunduk pada lisensi/ketentuan masing-masing.
+Source paket v1.3.0 ini belum menyertakan file `LICENSE` tingkat repository. Jangan mengasumsikan lisensi MIT/Apache untuk keseluruhan proyek hanya karena repository dapat dibaca publik. Hubungi maintainer untuk izin penggunaan dan distribusi. Rust, Python, FastAPI, FFmpeg, Docker, n8n, model dan komponen lain tunduk pada lisensi/ketentuan masing-masing.
 
 **Maintainer / repository:** [kakrusliandika — TenRusl-AI-Content-Factory](https://github.com/kakrusliandika/TenRusl-AI-Content-Factory)
 

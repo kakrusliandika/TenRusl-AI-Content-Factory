@@ -1,5 +1,5 @@
 # Instalasi AlmaLinux
-Target: AlmaLinux versi yang masih didukung. Gunakan profile Lite untuk perangkat 4 core / RAM 8 GB. Dukungan runtime harus diperiksa pada perangkat aktual.
+Target v1.3.0: AlmaLinux versi yang masih didukung. Gunakan profil lite untuk perangkat 4 core / RAM 8 GB. Dukungan runtime harus diperiksa pada perangkat aktual.
 ## 1. Preflight
 ```bash
 cat /etc/os-release
@@ -30,6 +30,7 @@ docker compose version
 ## 3. Ekstrak dan instal
 ```bash
 cd TenRusl-AI-Content-Factory
+bash install.sh --profile lite --check-only
 bash install.sh --profile lite
 python3 scripts/manage.py credentials
 python3 scripts/manage.py doctor
@@ -41,3 +42,8 @@ Buka http://localhost:8000. Jalankan pipeline demonstrasi dan backup menurut [pa
 - Port konflik: pada .env atur LOCAL_PORT=18000, lalu scripts/manage.py start.
 - OOM: matikan n8n/Ollama, kurangi FFMPEG_THREADS/worker limit sesuai RAM, cek disk.
 - Stop/restart, backup, restore, upgrade dan uninstall: [maintenance](../10-maintenance.md).
+
+## 🧩 Host agent & integrasi v1.3.0
+Gunakan Docker lokal dengan systemd, sudo dan operator non-root terpercaya. Jika rootless/remote daemon, jangan meminta installer memasang unit systemd; ikuti core-only `--skip-host-agent --skip-ai`. Setelah PASS buka Control Center (/api/control/ui) untuk App Manager, konfigurasi API n8n/gateway, log operasi, backup SQLite dan password. `--check-only` wajib sebelum memilih profil lebih besar.
+
+📚 Lanjutkan ke [langkah universal](universal.md), [profil dan integrasi](../22-profiles-integrations.md) serta [referensi deployment](../23-deployment-reference.md). Instruksi ini bukan hasil uji pada setiap versi OS.

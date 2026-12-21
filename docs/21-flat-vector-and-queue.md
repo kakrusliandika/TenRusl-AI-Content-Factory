@@ -1,4 +1,4 @@
-# 🎨 RC.3 — UI flat vector dan perbaikan antrean
+# 🎨 v1.3.0 — flat vector & antrean (riwayat perbaikan RC.3)
 
 ## 🧭 Navigasi
 - **Panel produksi**: login, ringkasan, pembuatan proyek, antrean, review, publikasi, sistem, log, panduan dan monitoring.
@@ -23,16 +23,18 @@ RC.3 menulis request **tanpa secret** mode 0644 dalam direktori privat (spool mo
    sudo journalctl -u tenrusl-control-agent.service -n 30 --no-pager
    ```
    Jangan membagikan credential atau raw log sensitif.
-3. Pada RC.3, gunakan **Lanjut pantau** untuk membaca ulang ID yang sama tanpa POST baru.
+3. Pada v1.3.0, gunakan **Lanjut pantau** untuk membaca ulang ID yang sama tanpa POST baru.
 4. Jika operasi lama benar-benar hilang, verifikasi container dan file model, lalu pilih ulang hanya layanan yang belum terinstal.
 
 ## 📦 Build dan deployment
-RC.3 adalah ZIP source. Bukan hot-patch file statis. Backend, worker, Rust panel dan agen host harus berasal dari versi yang sama. Jangan menggunakan image RC.2/extended 1.1.0 atau WASM lama untuk RC.3.
+v1.3.0 adalah ZIP source. Bukan hot-patch file statis. Backend, worker, Rust panel dan agen host harus berasal dari versi yang sama. Jangan menggunakan image RC.2/extended 1.1.0 atau WASM lama untuk v1.3.0.
 
 - Instalasi baru: ekstrak source di direktori bersih, `sha256sum -c MANIFEST.sha256`, `bash install.sh --profile lite --check-only`, lalu `bash install.sh --profile lite`.
 - Instabox dengan disk /data: baca docs/20-smart-installer.md dan scripts/prepare-instabox.sh untuk bind mount. Jangan memindahkan storage Docker tanpa perencanaan.
 - Upgrade instalasi aktif: tinjau docs/19-control-center-upgrade.md dan docs/20-smart-installer.md. Pastikan tidak ada operasi atau produksi yang sedang berjalan sebelum berhenti/upgrade agen. Pertahankan data dan .env jika tidak memilih clean install. Periksa tag image override dan kapasitas cold build minimal 6 GiB. Jangan hapus volume atau prune image aktif.
-- Setelah source RC.3 dibangun dan agen RC.3 aktif, buka panel melalui tunnel yang sama. Instal komponen kecil yang memang belum ada dan amati progres/log/riwayat.
+- Setelah source v1.3.0 dibangun dan agen v1.3.0 aktif, buka panel melalui tunnel yang sama. Instal komponen kecil yang memang belum ada dan amati progres/log/riwayat.
 
 ## 🧪 Validasi
 Unit API dan state-machine frontend lulus di workspace audit. Docker, systemd, Rust/WASM build dan browser E2E diperlukan di CI/VPS sebelum menyatakan siap production. Tidak ada perubahan GitHub atau Instabox pada tahap pembuatan ZIP ini. Lihat VALIDATION.txt.
+
+Perbaikan RC.3 di atas dipertahankan; v1.3.0 menambahkan Profiles, Connections dan modal konfigurasi n8n/gateway. [Panduan](22-profiles-integrations.md).

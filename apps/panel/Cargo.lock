@@ -145,7 +145,7 @@ dependencies = [
 
 [[package]]
 name = "factory-panel-server"
-version = "1.2.0-rc.3"
+version = "1.3.0"
 dependencies = [
  "axum",
  "reqwest",
@@ -154,7 +154,7 @@ dependencies = [
 
 [[package]]
 name = "factory-panel-ui"
-version = "1.2.0-rc.3"
+version = "1.3.0"
 dependencies = [
  "js-sys",
  "serde_json",

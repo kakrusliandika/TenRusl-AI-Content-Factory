@@ -1,3 +1,60 @@
+# Addendum v1.3.0 — Deployment & documentation synchronization
+- 45 canonical guides mirrored byte-for-byte in backend, including workflow catalog and deployment reference. Root README remains in source bundle; historical audit scores below are retained, not newly reassessed.
+- Rechecked active commands, platform caveats, preflight, private port mapping, service config, backup/restore and security. Docker config check command, Compose matrix CI, scoped PostgreSQL/Caddy resource/logging, n8n timezone, Instabox model path and fresh directory checks added.
+- 41 offline Python tests pass (one live Compose matrix test skipped), four JS tests pass. YAML syntax, docs links and embed parity pass. No Docker/Cargo/live VPS validation; no security certification. Refer to VALIDATION.txt.
+- No upstream repository or VPS was modified.
+
+---
+
+# Audit v1.3.0 — Profile, connection, configuration and panel
+
+Date: 21 December 2026. Basis: supplied RC.3 full-source ZIP and operator's historical Instabox terminal results. The ratings below are engineering estimates based on inspected source and offline test evidence, not live benchmark/security certification. No repository/server changes.
+
+| Category | Score / 100 | Evidence and remaining issue |
+|---|---:|---|
+| Install/profile contract | 88 | Six profiles and fail-closed preflight; Docker installation not executed here |
+| Resource planning | 87 | Separate root/data, Docker CPU/RAM, cumulative reservations; unpack/build peak estimates, not hard quotas |
+| Queue and operation recovery | 92 | Durable handoff and regression tests, throttled monitoring; real systemd cross-UID staging outstanding |
+| n8n/automation | 85 | Fixed internal credential/API, paginated workflow inventory, inactive import; live account/credential/run pending |
+| MCP/CLI/skills | 84 | Three scoped local tools + confirmation; compatibility handshake, no MCP client conformance test |
+| AI policy & diagnostics | 84 | Local only, no paid fallback; model inference live pending, advisor not auto shell |
+| Web UI and UX | 84 | Original vector, SVG icon navigation, responsive CSS, config and preflight dialogs; browser binary missing |
+| Backend/API security | 86 | Auth/CSRF, fixed endpoints, private file mode, no web Docker socket; independent penetration/dependency scan pending |
+| Multimedia/media | 80 | Existing local FFmpeg test passes; Piper/Whisper/other packages not full pipeline adapters |
+| Backup/recovery | 81 | SQLite transactional snapshots tested; PostgreSQL panel snapshot and external service backup remain gaps |
+| Dependency reproducibility | 77 | Existing pins retained; extended wheel draft helper with review gate; upstream CVE/latest scan not completed |
+| Full component coverage | 58 | Full covers supported targets only, account/adapter/runtime dependencies remain |
+| Release readiness | 73 | 36 Python + 4 JS tests pass; live Docker, Rust, visual E2E, PostgreSQL, security scan required |
+
+## Changes and priority
+
+| Priority | File / area | Change |
+|---|---|---|
+| P0 | scripts/manage.py, scripts/bootstrap.py, apps/backend/factory/deployment_plan.py | Profile alias, preflight before config, cumulative estimates, explicit blockers/partial status |
+| P0 | scripts/host_capacity.py, scripts/control_agent.py | Inspect actual Docker capacity and filesystem, recheck per operation, non-mutating model file check |
+| P0 | apps/backend/factory/integrations.py, control_api.py, control_secrets.py | Admin-only fixed n8n API and credentials, sanitize lists, safe starter import and selection budget |
+| P0 | Dockerfile, compose.yml, Dockerfile.control-tools, Cargo manifests/lock | Bundle workflow templates; consistent release tags/build |
+| P1 | scripts/factory_cli.py, factory_mcp.py, skills/custom/factory-automation/SKILL.md | Scoped local automation, explicit draft permission, no shell |
+| P1 | scripts/extended_lock_draft.py | Validate review-only PyPI wheel report; do not auto-install incompatible dependencies |
+| P1 | apps/backend/factory/control_ui/*, apps/panel/ui/src/* | Flat vector, SVG icons, profile/connection navigation, modal setup, status and responsive layout |
+| P1 | README.md, docs/22-profiles-integrations.md, embedded guides | Document all profile commands, limits, setup, troubleshooting and tests |
+| P0 | tests/test_v130_integration.py, tests/browser_control.py | Coverage for new contracts; real browser fixture extended but local Chromium binary unavailable |
+
+## Remaining release blockers
+
+1. Cold build, real Docker Compose and systemd on target VPS; rebuild Rust/WASM (old generated artifacts omitted).
+2. Verify actual dependency versions/CVE and image/model provenance. No blind latest upgrade or floating model download.
+3. Full profiles cannot guarantee all 64 catalog items are installed; Ollama needs reviewed digest/model/budget, extended wheels need hash lock, runtime activation, actual multimedia adapters and external OAuth accounts are separate.
+4. Actual n8n live API and workflow execution; operator creates n8n owner/API key and attaches scoped Factory credential; no automatic schedule or publishing.
+5. Browser E2E desktop/tablet/mobile and accessibility, actual PostgreSQL, complete backup/restore of all volumes, load and storage pressure.
+6. Capabilities from historical operator logs (successful render/health) are evidence for earlier Instabox version only, not this source package.
+
+See VALIDATION.txt for exact checks and README for deployment. No claims of zero bugs or universal production compatibility.
+
+---
+
+# Historical RC.3 audit (retained for comparison)
+
 # Audit percakapan, repository, ZIP — TenRusl Content Factory
 
 21 Desember 2026. Baseline public main and embedded archive Git HEAD: 9188d3048a1fb268a48263c9b85a378521830494. The archive tracked tree matched HEAD (148 tracked files); GitHub main ref independently read. Original ZIP, upstream GitHub and Instabox unchanged.

@@ -1,9 +1,32 @@
 {
-  "name":"TenRusl AI Content Factory",
-  "image":"mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
-  "features":{"ghcr.io/devcontainers/features/docker-in-docker:2":{},"ghcr.io/devcontainers/features/python:1":{"version":"3.12"}},
-  "forwardPorts":[8000,5678],
-  "portsAttributes":{"8000":{"label":"TenRusl dashboard","onAutoForward":"notify"},"5678":{"label":"n8n (optional)","onAutoForward":"ignore"}},
-  "postCreateCommand":"python3 scripts/manage.py install --profile lite --prepare-only",
-  "customizations":{"vscode":{"extensions":["ms-python.python","dbaeumer.vscode-eslint"]}}
+  "name": "TenRusl AI Content Factory v1.3.0 (development)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.12"
+    }
+  },
+  "forwardPorts": [
+    8000
+  ],
+  "portsAttributes": {
+    "8000": {
+      "label": "TenRusl dashboard",
+      "onAutoForward": "notify"
+    },
+    "5678": {
+      "label": "n8n (manual, private)",
+      "onAutoForward": "ignore"
+    }
+  },
+  "postCreateCommand": "python3 --version && docker compose version",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "rust-lang.rust-analyzer"
+      ]
+    }
+  }
 }

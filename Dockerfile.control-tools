@@ -1,4 +1,4 @@
-FROM tenrusl-content-factory:1.2.0-rc.3
+FROM tenrusl-content-factory:1.3.0
 USER root
 COPY requirements.extended.lock /tmp/requirements.extended.lock
 RUN python -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r /tmp/requirements.extended.lock && python -m pip check && rm -f /tmp/requirements.extended.lock

@@ -5,6 +5,7 @@ Run under the existing trusted Docker operator, never in the web container.
 import fcntl
 import sys
 from control_models import MODELS, install as install_model
+from host_capacity import inspect as inspect_capacity
 import json
 import os
 import re
@@ -69,12 +70,20 @@ def inventory():
             if service in SERVICES: result["services"][service]="HEALTHY" if "(healthy)" in detail else "UNHEALTHY" if "(unhealthy)" in detail else state.upper()
         result["docker_ready"]=True
     except (OSError,subprocess.SubprocessError,ValueError): result["docker_ready"]=False
+    try:
+        from bootstrap import prerequisites
+        e=read_env()
+        result.update(inspect_capacity(e))
+        result["prerequisites"]=prerequisites(e)
+        result["profile"]=e.get("FACTORY_PROFILE","lite")
+    except (OSError,ValueError,subprocess.SubprocessError):
+        result["docker_ready"]=False
     result["tools_pack"]="LOCK_REQUIRED"
     if (ROOT/"requirements.extended.lock").is_file():
         result["tools_pack"]="NOT_INSTALLED"
         if result["docker_ready"]:
             try:
-                if subprocess.run(["docker","--context","default","image","inspect","tenrusl-content-factory:1.2.0-rc.3-tools"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=8,env=clean_env({})).returncode==0: result["tools_pack"]="IMAGE_BUILT"
+                if subprocess.run(["docker","--context","default","image","inspect","tenrusl-content-factory:1.3.0-tools"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=8,env=clean_env({})).returncode==0: result["tools_pack"]="IMAGE_BUILT"
             except (OSError,subprocess.SubprocessError):pass
     result["models"]={}
     for key,(_,_,folder,files) in MODELS.items():
@@ -114,10 +123,14 @@ def process(row):
         if not lock.is_file() or lock.stat().st_size>512*1024:raise RuntimeError("Reviewed requirements.extended.lock required")
         if not any(line.strip() and not line.startswith("#") for line in lock.read_text().splitlines()):raise RuntimeError("Empty dependency lock")
         if info["root_free_mib"]<3072+2800:raise RuntimeError("Storage gate: runtime image build requires 5872 MiB free root")
-        run(row,["docker","--context","default","build","--file","Dockerfile.control-tools","--tag","tenrusl-content-factory:1.2.0-rc.3-tools","."],read_env(),"Build hash-locked extended tools image",30,1800)
+        run(row,["docker","--context","default","build","--file","Dockerfile.control-tools","--tag","tenrusl-content-factory:1.3.0-tools","."],read_env(),"Build hash-locked extended tools image",30,1800)
         log(row,"Image built. Maintenance activation required; running API/worker unchanged.",100);return
     if service in MODELS:
         if action not in ("install","check"): raise RuntimeError("Model supports install/verification only")
+        if action=="check":
+            state=inventory()["models"].get(service,"NOT_INSTALLED")
+            if state!="FILES_PRESENT": raise RuntimeError("Model files missing; use install to download and verify")
+            log(row,"Files present; use install to verify pinned checksums. No download performed.",100);return
         install_model(service,models_dir(),lambda msg,pct:(log(row,msg,pct),inventory()))
         return
     e=read_env()
@@ -136,7 +149,7 @@ def process(row):
             if service in IMAGES:
                 key=IMAGES[service]; e[key]=e.get(key) or DEFAULTS.get(service,"")
                 if not re.fullmatch(r"[a-zA-Z0-9./:_-]+@sha256:[a-f0-9]{64}",e[key]): raise RuntimeError("Image digest harus direview dan diisi operator: "+key)
-            if service=="ollama" and not e.get("OLLAMA_MODEL"): raise RuntimeError("Set OLLAMA_MODEL oleh operator; model tidak dipull otomatis")
+            if service=="ollama" and (not e.get("OLLAMA_MODEL") or any(x in e["OLLAMA_MODEL"] for x in ("cloud","http:","https:"))): raise RuntimeError("Set OLLAMA_MODEL oleh operator; model tidak dipull otomatis")
             image=e[IMAGES[service]] if service in IMAGES else ("ghcr.io/ggml-org/llama.cpp:server-b10362@sha256:1b697dbc0982740ad1b31510e1435d3129b5683cafa5f6e5f8c30a099c55e5e1" if service=="llama" else "n8nio/n8n:2.50.16")
             present=subprocess.run(["docker","--context","default","image","inspect",image],env=clean_env(e),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15).returncode==0
             budget=128 if present else SERVICES[service]["budget_mib"]
@@ -155,7 +168,7 @@ def process(row):
             run(row,cmd+["config","--quiet"],e,"Validasi Compose",15,60)
             if not present: run(row,cmd+["pull",service],e,"Download image",35)
             else: log(row,"Image lokal tersedia; pull dilewati.",35)
-            if shutil.disk_usage("/").free<reserve*2**20: raise RuntimeError("Root reserve terlampaui setelah pull; tidak start")
+            if inspect_capacity(e)["root_free_mib"]<reserve: raise RuntimeError("Root reserve terlampaui setelah pull; tidak start")
             run(row,cmd+["up","-d","--no-build","--no-deps","--pull","never","--wait","--wait-timeout","180",service],e,"Start & Compose health check",75,240)
             if service=="llama":
                 probe="""import time,httpx

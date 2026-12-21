@@ -48,7 +48,7 @@ def probe(key,force_default=False):
     try:
         with httpx.Client(timeout=httpx.Timeout(4),follow_redirects=False,trust_env=False) as client:
             from . import control_secrets
-            saved=control_secrets.token(key)
+            saved=control_secrets.token(key) if key in ("9router","freellmapi") else None
             token=saved if saved is not None else env(key,"TOKEN")
             # New via-panel credentials only go to the fixed internal gateway.
             if saved is not None and url!=default: token=""

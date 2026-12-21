@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 from . import config as c, maintenance
-KEYS={"9router","freellmapi"}
+KEYS={"9router","freellmapi","n8n"}
 def path(key):
     if key not in KEYS: raise ValueError("Unknown gateway")
     return c.DATA/"control-config"/(key+".token")

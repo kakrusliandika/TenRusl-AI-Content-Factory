@@ -14,3 +14,17 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 @media(max-width:650px){.layout{display:block}aside{position:static;height:auto;padding:16px;gap:12px;border-right:0;border-bottom:1px solid var(--line);overflow:visible}.brand{padding:0}.logo{width:36px;height:36px;font-size:22px}nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.nav-label,.aside-status{display:none}.nav-link,nav button{padding:8px;min-height:40px;line-height:1.25}nav .nav-icon{width:23px;height:23px}.page-header{gap:12px}.page-header .actions button{font-size:12px;min-height:36px;padding:7px 10px}main{padding:16px 12px}.hero{min-height:0;padding:18px}.hero-copy{max-width:none}.hero img{width:33%;align-self:center}.hero h2{font-size:24px}.hero .actions .button{font-size:12px;padding:8px 10px}.stats{gap:8px}.stats article,.card{padding:14px}.stats strong{font-size:18px}.toolbar>*{width:100%;max-width:100%;min-width:0!important}.components{grid-template-columns:1fr}.modal-head{padding:15px}.modal-head h2{font-size:19px}#modal-body{padding:14px}#modal-actions{padding:12px}.component p{min-height:0}.page-intro{padding:14px}.page-intro h2{font-size:18px}#schedule label{width:100%}}
 @media(max-width:380px){.hero img{display:none}.stats article{padding:12px}.nav-link,nav button{font-size:11px}.catalog-meta button{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 1.3.0: local vector visual system, compact controls, no external assets. */
+.nav-icon svg,.stat-icon svg,.app-icon svg,.large-icon svg{width:22px;height:22px;display:block;flex:none}
+.nav-icon svg{width:18px;height:18px}.hero{background:linear-gradient(115deg,var(--hero),var(--surface));overflow:hidden}.hero img{object-fit:contain}
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px}.profile-card{margin:0;display:grid;gap:10px;min-width:0}
+.profile-card .console{white-space:pre-wrap;overflow-wrap:anywhere}.profile-card .metric-hint{font-variant-numeric:tabular-nums}
+#connection-list,#workflow-list,#starter-list{display:grid;gap:6px;margin:12px 0}
+#connection-list .row,#starter-list .row{grid-template-columns:minmax(0,1fr) auto auto}
+#connections .row strong,#connections .row small{overflow-wrap:anywhere}
+.component .actions button,.component .actions a{font-size:12px;min-height:36px;padding:7px 10px}
+@media(max-width:600px){#connection-list .row,#starter-list .row{grid-template-columns:minmax(0,1fr) auto;align-items:start}#connection-list .row button,#starter-list .row button{grid-column:1/-1;justify-self:stretch}.profile-card .section-head{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.profile-grid>p{grid-column:1/-1;margin:0}.profile-card .inline-warning{overflow-wrap:anywhere}.profile-card .section-head>h3{margin:0}
+#connections .row a.button{white-space:normal;text-align:center;min-width:0}

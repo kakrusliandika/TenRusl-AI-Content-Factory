@@ -7,6 +7,7 @@ WORKDIR /app
 COPY requirements.lock .
 RUN pip install --no-cache-dir -r requirements.lock && pip check
 COPY apps/backend/factory ./factory
+COPY workflows/n8n/*.json ./factory/workflow_templates/
 USER 10001:10001
 EXPOSE 8000
 CMD ["python","-m","uvicorn","factory.api:app","--host","0.0.0.0","--port","8000","--no-proxy-headers"]

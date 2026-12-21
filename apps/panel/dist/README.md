@@ -1,1 +1,2 @@
-Generated Rust WebAssembly assets are deliberately excluded from RC.3. Build with Docker or scripts/build-panel.sh before serving the standalone Rust panel. Do not reuse stale RC.1/RC.2 binaries.
+# Rust WASM artifacts — v1.3.0
+Generated JS/WASM binaries sengaja tidak dikirim dalam source ZIP. Build melalui Dockerfile panel atau scripts/build-panel.sh (Windows scripts/build-panel.ps1). Rust 1.100.1 dan wasm-bindgen-cli 0.2.100 sesuai Cargo.lock/build script; jangan memakai dist RC lama. Lihat docs/18-testing.md. Control Center static same-origin berada pada apps/backend/factory/control_ui, bukan dist.

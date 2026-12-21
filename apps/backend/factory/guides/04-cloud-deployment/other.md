@@ -1,2 +1,4 @@
 # Provider lain: Tencent, Huawei, Scaleway, Biznet Gio, IDCloudHost, Rumahweb, Dewaweb, dedicated/home server
 Gunakan [VPS universal](../03-vps-deployment.md). Pilih layanan virtual machine yang memperbolehkan Linux Docker, persistent disk, inbound HTTPS/SSH, kapasitas cukup. Shared hosting tanpa worker persisten tidak cocok. Tutorial masing-masing provider resmi mengikuti menu create server pada console mereka: pilih region, Ubuntu, plan, key SSH, firewall, disk, billing, akses SSH, instal Docker, transfer ZIP, install, tunnel atau DNS/HTTPS, test, backup, decommission. Jangan mengklaim dukungan hingga diuji.
+
+Untuk v1.3.0 gunakan [referensi deployment](../23-deployment-reference.md), [profil & preflight](../22-profiles-integrations.md). Jangan mulai jika HOLD. App Manager tersedia setelah host agent valid; akun/upstream memerlukan konfigurasi dan uji terpisah.

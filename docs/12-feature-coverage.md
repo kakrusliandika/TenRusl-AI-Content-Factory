@@ -1,16 +1,17 @@
-# Matriks scope dan status
-| Area | Implementasi v1.0.0 | Sisa pengembangan |
+# 📋 Cakupan nyata v1.3.0
+Katalog 64 kebutuhan adalah inventaris, bukan 64 komponen otomatis. Periksa status operasi dan uji fungsi; target full hanya target terkelola.
+| Area | Implementasi | Batas / belum teruji |
 |---|---|---|
-| Rust control panel | Rust WASM + Axum, login, create/review/approve, queue, operational telemetry, logs, exports | RBAC, MFA, remote service management, charts, full localization |
-| Linux/Windows/macOS | portable Python manager, Docker Linux containers, tutorial per OS | actual compatibility matrix on every OS/version, ARM64 tests |
-| Cloud/VPS | generic Compose + optional Caddy TLS + PostgreSQL; guides provider | live credentialed deployment tests, capacity benchmark |
-| Codespaces | devcontainer, private port, tutorial | run/rebuild validation |
-| AI | deterministic offline, optional Ollama via local endpoint | 9Router, FreeLLMAPI, provider cost/quota verification and AI skills |
-| n8n | 3 importable workflow definitions (manual, schedule, health) | remaining complex workflow suite, real import execution validation |
-| Production media | slide video landscape/vertical FFmpeg, optional espeak narration, subtitle, technical QC | stock media, Whisper, Voicebox, Piper, ComfyUI, image/video AI, motion graphics |
-| Publishing | 6 export adapters, manual records; optional private YouTube CLI | approved official OAuth integrations for other platforms, reconciliation UI, analytics |
-| Storage | local volume, backup archive, rclone guide | Drive/R2 API links and scheduled off-site backups |
-| Lifecycle | status/start/stop/backup/restore/upgrade/uninstall manager | tested backup restore on Docker deployment, staged migrations |
-| Security | admin session, CSRF custom header, throttling, internal APIs, scoped automation bearer, resource limits | third-party pentest, full security scans, MFA/VPN/SSO, secret rotation UI |
-## Release decision
-A code-complete working baseline for local use, not feature-complete implementation of every item in the 64-component concept. No claim that all cloud/OS providers or third-party APIs are tested. Production rollout needs acceptance in docs/18-testing.md, appropriate capacity and provider authorizations.
+| Profile/installer | 6 profile, preflight disk/RAM/CPU, host agent Linux, batch/queue | live every VPS/OS, cold build peak |
+| UI | Rust produksi + same-origin flat vector Control Center, modal, log, responsive | browser/E2E tiap ukuran, accessibility |
+| AI | template, optional Ollama local draft, llama.cpp diagnosis, LOCAL_ONLY | inferensi model/model pull aktual, kualitas, provider fee detection |
+| n8n | optional install, scoped API, inventory, inactive import 3 starter | live owner/key/credentials, workflow run, 20-workflow roadmap |
+| Gateway | 9Router/FreeLLMAPI install + monitor | external inference tidak diizinkan |
+| MCP/CLI/skills | health/draft/status, stdio, local policy | semua client/protocol conformance; arbitrary automation ditolak |
+| Multimedia | FFmpeg/FFprobe, eSpeak, SRT, QC; pinned model downloads | Piper/Whisper etc belum production adapters; extended image belum aktif otomatis |
+| Research | SearXNG service, Trafilatura/RSS potensial extended runtime | tidak ada crawler/stock downloader otomatis |
+| Storage | local, SQLite snapshots, CLI full archive, optional operator rclone | Drive/R2/Workers/OAuth integration; offsite bukan otomatis |
+| Publikasi | manual export 6 platform, explicit YouTube private CLI | API publikasi lain, analytics, real upload validation |
+| Security | session, CSRF, throttle, password rotation, artifact integrity, private spool | RBAC/MFA, independent security scan/pentest |
+| Deployment | Compose overlays, Caddy, Instabox fresh bind, native Docker | live migration/rollback all OS/provider |
+Lihat [profil](22-profiles-integrations.md), [deployment](23-deployment-reference.md) dan [testing](18-testing.md). Tidak mengklaim seluruh dependency latest atau siap produksi tanpa acceptance.

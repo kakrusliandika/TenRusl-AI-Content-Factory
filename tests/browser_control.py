@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as temp:
     tmp=Path(temp);spool=tmp/"spool";(spool/"status").mkdir(parents=True);(spool/"requests").mkdir()
-    (spool/"status"/"agent.json").write_text(json.dumps({"updated":time.time(),"docker_ready":True,"services":{"n8n":"NOT_INSTALLED"},"root_free_mib":3800,"data_free_mib":16000}))
+    (spool/"status"/"agent.json").write_text(json.dumps({"updated":time.time(),"docker_ready":True,"services":{"n8n":"NOT_INSTALLED"},"root_free_mib":9000,"data_free_mib":16000,"same_filesystem":False,"docker_memory_mib":8192,"docker_cpus":2,"profile":"lite"}))
     env=os.environ.copy()|{"PYTHONPATH":str(ROOT/"apps/backend"),"FACTORY_DATA":str(tmp/"data"),"FACTORY_CONTROL_SPOOL":str(spool),"ADMIN_PASSWORD":"browser-control-test-password","DATABASE_URL":""}
     proc=subprocess.Popen([sys.executable,"-m","uvicorn","factory.api:app","--host","127.0.0.1","--port","18767"],env=env,cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:

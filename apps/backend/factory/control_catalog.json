@@ -291,5 +291,26 @@
     "budget_mib": 2800,
     "ram_mib": 1536,
     "note": "Build image tambahan memakai requirements.extended.lock yang direview; aktivasi backend/worker membutuhkan maintenance window."
+  },
+  {
+    "id": "mcp",
+    "name": "MCP stdio tools",
+    "group": "AI & otomasi",
+    "kind": "builtin",
+    "note": "Local client bridge; health, draft submission and scoped job status. No shell/admin permissions."
+  },
+  {
+    "id": "cli",
+    "name": "Factory CLI",
+    "group": "AI & otomasi",
+    "kind": "builtin",
+    "note": "CLI local loopback: health, draft and scoped job status; uses automation token."
+  },
+  {
+    "id": "skills",
+    "name": "Skill Automation",
+    "group": "AI & otomasi",
+    "kind": "builtin",
+    "note": "Local structured skill instructions for draft, verification and review; no remote auto execution."
   }
 ]

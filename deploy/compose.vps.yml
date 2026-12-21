@@ -10,6 +10,12 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     networks: [factory]
+    mem_limit: 256m
+    cpus: 0.25
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
     depends_on:
       panel:
         condition: service_healthy

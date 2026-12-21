@@ -1,23 +1,12 @@
-# AI lokal dan n8n
-## Offline mode (default)
-Tidak menggunakan token/API eksternal. Template membagi brief menjadi beberapa scene, atau menggunakan naskah yang diberikan. Prompt disimpan; template tidak menginterpretasi creative prompt sebagaimana model AI. Review wajib.
-## AI lokal Ollama (opsional)
-Periksa dukungan OS/arsitektur dan kapasitas. Hindari model berat pada AMD A8 8GB. Pilih release tag/digest resmi dari https://hub.docker.com/r/ollama/ollama/tags dan model kecil berlisensi sesuai kebutuhan; jangan gunakan layanan model cloud. Edit .env:
-```env
-FACTORY_OLLAMA=true
-OLLAMA_IMAGE=ollama/ollama:TAG_TERVERIFIKASI
-OLLAMA_MODEL=NAMA_MODEL_LOKAL
-```
-Jangan gunakan placeholder literal. Start manager. Download model lokal:
-```bash
-docker compose --env-file .env -f compose.yml -f deploy/compose.ollama.yml exec ollama ollama pull NAMA_MODEL_LOKAL
-```
-Jika memakai PostgreSQL/n8n/VPS, tambahkan file Compose lainnya sesuai konfigurasi .env. Image resmi perlu validasi ARM64. Pilih Local Ollama AI di panel. Permintaan dibatasi ke http://ollama:11434 atau localhost dan model yang ditentukan admin. Tidak ada fallback gateway berbayar. Tidak ada billing/quota online detector karena tidak menghubungi model cloud. Hentikan model ketika tidak diperlukan. FreeLLMAPI, 9Router, Pydantic AI dan upstream skills merupakan roadmap, belum terhubung.
-## n8n Community opsional
-Instalasi baru `bash install.sh --profile core --n8n` atau edit FACTORY_N8N=true dan start. n8n port localhost 5678. Gunakan SSH tunnel pada VPS. Setup akun pemilik. Jangan buka port publik; secure-cookie false hanya untuk loopback/tunnel development. Dokumentasi: https://docs.n8n.io/hosting/installation/docker/.
-1. Buka workflow → Import from File pilih 01-manual-draft.json, 02-schedule-draft.json, atau 03-health-check.json di workflows/n8n.
-2. Buat Generic Credential → Header Auth: Name Authorization, Value Bearer diikuti AUTOMATION_TOKEN dari .env. Jangan menyimpan token dalam node JSON. Pilih credential pada HTTP Request. Health tidak membutuhkan credential. URL http://api:8000 internal.
-3. Ubah JSON body ke brief yang sebenarnya sebelum Execute. Workflow harian inactive; aktifkan hanya setelah test, gunakan idempotency-key harian. n8n hanya mengantre draft, tidak mengapprove atau publish.
-4. API automation token boleh POST /api/jobs dan GET /api/automation/jobs/{id}; tidak dapat list semua proyek atau approve. Simpan token aman, rotasi jika bocor. Workflow perlu smoke test setelah import karena versi image belum dijalankan dalam lingkungan audit.
-## Prompt files
-Lima contoh tersedia di prompts/. Salin isi ke form prompt. AI lokal membaca prompt sebagai data, bukan perintah host. Tidak ada research crawler/stock media downloader otomatis. Sumber URL dicatat secara manual. Review factual dan hak pakai.
+# 🤖 AI lokal dan otomasi v1.3.0
+## Template offline
+Default tanpa API eksternal. Brief atau naskah pengguna menjadi scene. Template tidak melakukan riset fakta atau memahami creative prompt seperti LLM; review wajib. Lima prompt disimpan sebagai data (prompts/). 
+## Dua fungsi AI berbeda
+- **llama.cpp** assistant: model Qwen 0.5B lokal CPU; diagnosis kategori error instalasi, tidak menghasilkan naskah produksi. Installer lite/core mencoba bila RAM/storage memadai. Rule-based fallback tidak membutuhkan AI. No shell/no cloud fallback.
+- **Ollama**: opsional untuk draft naskah AI lokal. Review platform, digest dan model kecil sesuai lisensi dan storage. Untuk profil full isi OLLAMA_IMAGE (tag/digest resmi terverifikasi), OLLAMA_MODEL (nama lokal), OLLAMA_MODEL_BUDGET_MIB pada .env yang telah diprepare. Pilih install melalui App Manager, lalu muat model lokal dan uji; jangan gunakan model cloud. Perintah operator hanya setelah service terpasang: `docker exec tenrusl-factory-ollama-1 ollama pull NAMA_MODEL_LOKAL` (ganti nama dan cek container aktual). Model pull dapat memerlukan disk besar. Worker perlu konfigurasi model/recreate yang sesuai; cek status dan hasil draft, tidak hanya ollama list.
+- FreeLLMAPI/9Router hanya monitoring; Pydantic AI extended runtime tidak otomatis mengubah pipeline. Tidak ada fallback berbayar.
+## n8n
+Untuk install baru native, `bash install.sh --profile lite --n8n --check-only` lalu tanpa --check-only jika lulus; existing pilih App Manager. Buat owner account di n8n privat. Control Center → Connections → konfigurasi n8n API key dan uji koneksi. Import starter Health Check, Manual Draft, Daily Draft melalui panel secara inactive atau import JSON manual. Duplicate name tidak ditimpa. API http://api:8000 internal.
+Untuk node Factory API: Header Auth → Authorization: Bearer + AUTOMATION_TOKEN yang dibaca privat. Jangan gunakan n8n API key sebagai bearer Factory. Health Check tidak memerlukan credential. Ganti brief contoh, uji manual, pastikan job mencapai SCRIPT_REVIEW. Harian tidak aktif sampai operator menyetujui. n8n tidak bisa approve/publish melalui token automation. Detail [profil/integrasi](22-profiles-integrations.md), [katalog](14-workflow-catalog.md).
+## CLI/MCP dan skill
+CLI health, status, draft (konfirmasi/idempotency); MCP stdio kompatibilitas handshake 2025-11-25, tidak ada shell atau install tool. Konfigurasikan token secara privat lewat FACTORY_AUTOMATION_TOKEN. Riset/stock media/suara AI tetap bukan pipeline otomatis. Referensi upstream n8n https://docs.n8n.io/hosting/installation/docker/ dan https://docs.n8n.io/api/authentication/.

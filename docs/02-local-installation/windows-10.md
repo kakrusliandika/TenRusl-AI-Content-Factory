@@ -19,11 +19,17 @@ py -3 --version
 Ekstrak ZIP di folder user. Powershell:
 ```powershell
 cd TenRusl-AI-Content-Factory
-.\install.ps1 --profile lite
+.\install.ps1 --profile lite --skip-host-agent --skip-ai --check-only
+.\install.ps1 --profile lite --skip-host-agent --skip-ai
 py -3 scripts/manage.py credentials
 py -3 scripts/manage.py status
 ```
-Bila execution policy memblokir script, gunakan `py -3 scripts/manage.py install --profile lite` langsung; jangan melemahkan policy global.
-Alternatif dari terminal Ubuntu WSL, taruh source di home Linux untuk performa. `bash install.sh --profile lite`.
+Bila execution policy memblokir script, gunakan `py -3 scripts/manage.py install --profile lite --skip-host-agent --skip-ai` langsung; jangan melemahkan policy global.
+Alternatif dari terminal Ubuntu WSL, taruh source di home Linux untuk performa. `bash install.sh --profile lite --skip-host-agent --skip-ai`.
 ## 4. Penggunaan, resource dan pemulihan
 Buka http://localhost:8000. [Universal](universal.md). Jika memori kecil gunakan Lite; atur resource WSL/Docker Desktop dan hindari menjalankan layanan berat bersamaan. Jaga Docker Desktop menyala saat produksi. Jangan shutdown WSL ketika render. Gunakan perintah Python manager pada Windows, bukan .sh.
+
+## 🧩 Batas native Desktop / WSL
+Host agent otomatis memerlukan Linux systemd, sudo, context default lokal dan socket Docker native. Docker Desktop atau WSL integration tidak otomatis memenuhi syarat; gunakan core-only. App Manager tetap tampil tetapi tidak dapat memasang layanan melalui agent yang offline. Gunakan Linux VM/VPS dengan Docker native untuk profil standard/full dan klik-install. Periksa disk virtual Docker Desktop secara terpisah (angka host tidak membuktikan ruang VM).
+
+📚 Lanjutkan ke [langkah universal](universal.md), [profil dan integrasi](../22-profiles-integrations.md) serta [referensi deployment](../23-deployment-reference.md). Instruksi ini bukan hasil uji pada setiap versi OS.

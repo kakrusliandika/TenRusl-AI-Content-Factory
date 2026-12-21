@@ -1,34 +1,35 @@
-# Universal setelah Docker terinstal
-## 1. Persiapan
-- Salin ZIP dari ChatGPT ke disk lokal. Ekstrak seluruh folder, jangan hanya mengekstrak file tertentu. Tempatkan di direktori pengguna normal.
-- Linux/macOS/WSL: `uname -m`, `python3 --version`, `docker version`, `docker compose version`, `df -h`. Windows PowerShell: `py -3 --version`, `docker version`, `docker compose version`, `Get-PSDrive C`. Docker harus berjalan, arsitektur x86_64/amd64 atau aarch64/arm64, CPU 64-bit. Gunakan plugin Compose v2 terbaru yang mendukung --wait.
-- Build image Rust pertama menggunakan CPU/RAM/disk cukup; arm64 perlu wheel Python dan image upstream kompatibel. Build dan test sebelum klaim support.
-## 2. Install
-```bash
-cd TenRusl-AI-Content-Factory
+# 🖥️ Instalasi universal v1.3.0
+## 1. Source dan prasyarat
+Gunakan release ZIP yang telah direview, ekstrak **seluruh isi** ke direktori kosong dengan hak pengguna biasa. Jalankan `sha256sum -c MANIFEST.sha256` bila tersedia (integritas file, bukan tanda tangan). Untuk Git gunakan checkout commit release yang sudah diverifikasi; jangan menganggap main selalu v1.3.0.
+
+~~~bash
+python3 --version
+docker version
+docker compose version
+docker info --format 'CPU={{.NCPU}} RAM={{.MemTotal}} Root={{.DockerRootDir}}'
+df -h .
+~~~
+Python host 3.10+, Linux containers amd64/arm64 dengan dependency kompatibel. Ikuti dokumentasi per OS; Docker Compose membutuhkan dukungan --wait. Pilih mini/lite/core/standard/full-ai/full-components sesuai [anggaran profil](../22-profiles-integrations.md).
+
+## 2. Instalasi Linux native (non-root)
+~~~bash
+bash install.sh --profile lite --check-only
 bash install.sh --profile lite
+python3 scripts/manage.py config-check
 python3 scripts/manage.py status
-python3 scripts/manage.py credentials
-```
-Jika port 8000 digunakan, pada instalasi baru jalankan `bash install.sh --profile lite --port 18000`. Installer membuat .env dengan permission Unix 0600 dan secret acak. Jangan commit .env; Windows simpan di folder akun pribadi dengan ACL sesuai.
-Windows PowerShell gunakan ` .\install.ps1 --profile lite --port 8000 `, lalu `py -3 scripts/manage.py status`. Untuk Windows 10 yang tidak lagi memenuhi dukungan Docker Desktop/OS, gunakan Linux VM terisolasi atau upgrade OS, jangan mengandalkan sistem tanpa patch.
-## 3. Akses
-Buka http://localhost:8000 (atau port pilihan), login admin. Panel tersedia setelah health API. Browser modern dengan WASM dibutuhkan. Jangan membuka port lokal ke publik.
-## 4. Produksi
-1. Pilih Proyek baru; bahasa naskah Indonesia/English. Isi judul, brief, sumber 'judul | https://URL', opsional setiap scene naskah satu baris (max 12).
-2. Klik Buat draft. Offline template tidak menghubungi AI eksternal. Tunggu SCRIPT_REVIEW.
-3. Review, ubah naskah, simpan dan setujui render.
-4. Tunggu VIDEO_REVIEW; preview 16:9/9:16, unduh QC JSON, SRT. Jika espeak tidak tersedia mode auto diam; QC menunjukkan voice silent; wajib review ulang.
-5. Centang semua pemeriksaan. Tentukan waktu ekspor jika perlu; approve. Ekspor ZIP per platform. Unggah resmi secara manual dan catat ID.
-## 5. Operasi sehari-hari
-```bash
-python3 scripts/manage.py start
-python3 scripts/manage.py status
-python3 scripts/manage.py doctor
-python3 scripts/manage.py logs
-python3 scripts/manage.py backup
-python3 scripts/manage.py stop
-```
-Windows ubah python3 menjadi py -3. Status Docker dipisahkan dari status job. Jika render gagal, lihat error dan retry; worker crash lease menjadi RECOVERY_REQUIRED. Jangan hapus volume untuk memperbaiki error.
-## 6. Update / restore / uninstall
-Ikuti docs/10-maintenance.md, backup dulu. `python3 scripts/manage.py uninstall` hanya menghapus container/network, mempertahankan volume. Pastikan backup dan jangan pakai down -v kecuali benar-benar bermaksud menghapus data.
+~~~
+Bila HOLD, jangan paksa. `--prepare-only` hanya menghasilkan .env/monitor.env, tidak menjalankan layanan. Untuk port pertama kali tambahkan --port 8001 pada install. Instalasi ulang tidak mengganti profile/port existing secara diam-diam. Host agent membutuhkan default local Docker socket, systemd, sudo dan operator terpercaya.
+
+## 3. Desktop / WSL / Codespaces (core-only)
+~~~bash
+bash install.sh --profile lite --skip-host-agent --skip-ai --check-only
+bash install.sh --profile lite --skip-host-agent --skip-ai
+~~~
+Windows PowerShell: ganti bash install.sh dengan `.\install.ps1`, kemudian gunakan `py -3 scripts/manage.py status`. Periksa kapasitas runtime VM Docker selain filesystem OS; jangan anggap semua komponen ARM64 tersedia. App Manager tidak menjalankan instalasi tanpa agen. Untuk full gunakan Linux VM sesuai syarat.
+
+## 4. Akses & integrasi
+Baca `python3 scripts/manage.py credentials` secara privat hanya untuk bootstrap login. Buka http://127.0.0.1:8000 atau [SSH tunnel VPS](../03-vps-deployment.md). Control Center /api/control/ui: App Manager, Profiles, Connections, Operations, Backup, Security. Uji n8n API, token scoped, aktivasi jadwal manual. Lihat [Control Center](../13-control-center.md). Ganti password di modal Security, bukan .env setelah rotasi.
+## 5. Produksi
+Buat proyek dengan brief/naskah, sumber dan bahasa. Template tidak menghubungi AI eksternal. Tunggu SCRIPT_REVIEW, edit/approve, tunggu VIDEO_REVIEW, cek kedua video, QC dan SRT, approve lalu export. Periksa kualitas/hak pakai sebelum upload manual. Tidak ada auto-publish. Uji full draft→render→export; health HTTP saja tidak cukup.
+## 6. Operasi / pemulihan
+Gunakan [maintenance](../10-maintenance.md), [troubleshooting](../11-troubleshooting.md), dan [upgrade](../19-control-center-upgrade.md). Jangan global prune, down -v atau migrasi DB tanpa rencana. Hentikan antrean dan agent sebelum maintenance; data persisten dan secrets harus ditangani sesuai kebijakan.

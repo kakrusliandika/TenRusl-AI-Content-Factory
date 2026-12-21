@@ -600,7 +600,7 @@ fn render(s: &State) {
         submit(&f, tr(s, "Masuk", "Sign in"));
         let visual=node(&wrap,"section","login-visual","");
         let img=node(&visual,"img","","");
-        attr(&img,"src","/api/control/ui/studio.svg");attr(&img,"alt","");
+        attr(&img,"src","/api/control/ui/workspace.svg");attr(&img,"alt","");
         node(&visual,"h2","",tr(s,"Produksi kreatif, lebih teratur.","Creative production, organized."));
         node(&visual,"p","muted",tr(s,"Rancang, render, review, dan ekspor konten dari satu dashboard.","Plan, render, review and export content from one dashboard."));
         return;
@@ -633,6 +633,8 @@ fn render(s: &State) {
     }
     node(&nav,"small","nav-label","CONTROL CENTER");
     link(&nav,tr(s,"App Manager","App Manager"),"/api/control/ui#apps","button");
+    link(&nav,tr(s,"Profil & kapasitas","Profiles & capacity"),"/api/control/ui#profiles","button");
+    link(&nav,tr(s,"Koneksi & otomasi","Connections & automation"),"/api/control/ui#connections","button");
     link(&nav,tr(s,"Riwayat instalasi","Install history"),"/api/control/ui#operations","button");
     link(&nav,tr(s,"Backup & restore","Backup & restore"),"/api/control/ui#backup","button");
     link(&nav,tr(s,"Keamanan akun","Account security"),"/api/control/ui#security","button");
@@ -850,7 +852,7 @@ fn render(s: &State) {
         &main,
         "footer",
         "",
-        "TenRusl AI Content Factory · v1.2.0 RC.3",
+        "TenRusl AI Content Factory · v1.3.0",
     );
 }
 async fn api(path: &str, method: &str, body: Option<Value>) -> Result<Value, String> {

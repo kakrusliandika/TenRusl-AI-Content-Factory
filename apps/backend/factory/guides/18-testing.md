@@ -1,4 +1,4 @@
-# Development & test guide
+# 🧪 Development dan test v1.3.0
 ## Native backend
 Python 3.12, FFmpeg, FFprobe, font DejaVu Sans, espeak-ng (opsional). Jangan jalankan dengan data production.
 ```bash
@@ -20,15 +20,17 @@ wasm-bindgen --target web --no-typescript --out-dir dist target/wasm32-unknown-u
 cargo build --locked -p factory-panel-server
 cd ../..
 ```
-Generated dist may be shipped; Docker rebuilds source. No npm needed. For browser test:
+Generated WASM binaries deliberately omitted; Docker rebuilds source. No npm needed. For browser test:
 ```bash
 pip install playwright
 python -m playwright install chromium
 python tests/browser_smoke.py
+python tests/browser_control.py
+node --test tests/test_operation_state.mjs
 ```
 Use CHROMIUM_BINARY path if installed via system. PANEL_BINARY override optional. Test creates isolated temp data and launches API/worker/panel on loopback. It does not upload real videos. 
 ## Container / deployment acceptance
-- docker compose config --quiet; build --no-cache on target architecture; up -d --wait; inspect logs.
+- Gunakan installer --check-only lalu install pada staging. Manager config-check memvalidasi semua overlay aktif; tes build dan restart pada target architecture; inspect logs. Hindari --no-cache bila storage terbatas.
 - Repeat full pipeline on Linux AMD64/ARM64, Windows WSL2/Desktop, macOS Intel/ARM64. Validate restart, TTS, export, unauthorized, cancel and lease recovery.
 - Verify PostgreSQL, n8n import, Ollama path independently; test backup/restore fresh host including n8n volume and credentials separately.
 - Validate HTTPS/cookie/proxy, SSH firewall and external ports on each provider. Run image vulnerability scan and dependency audit. Check disk pressure, malformed inputs, concurrent duplicate jobs, upload failure semantics.
@@ -48,3 +50,6 @@ python3 -m factory.worker
 FACTORY_API=http://127.0.0.1:8000 PANEL_BIND=127.0.0.1:8080 apps/panel/target/debug/factory-panel-server
 ```
 Open http://localhost:8080. Never use the example password in production. Build scripts: scripts/build-panel.sh or scripts/build-panel.ps1.
+
+## Docs/deploy regression gate
+`python -m unittest discover -s tests -p test_deployment_docs.py -v` memeriksa docs embedded, referensi deployment dan konfigurasi. GitHub CI menjalankan merge Compose config pada fixture terisolasi tanpa start/pull. Validasi config bukan live deployment.

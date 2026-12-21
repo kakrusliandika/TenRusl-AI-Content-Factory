@@ -5,8 +5,8 @@ services:
     ports: ["127.0.0.1:${N8N_PORT:-5678}:5678"]
     environment:
       N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Generate N8N_ENCRYPTION_KEY}
-      GENERIC_TIMEZONE: Asia/Jakarta
-      TZ: Asia/Jakarta
+      GENERIC_TIMEZONE: ${FACTORY_TIMEZONE:-Asia/Jakarta}
+      TZ: ${FACTORY_TIMEZONE:-Asia/Jakarta}
       N8N_SECURE_COOKIE: "false"
       N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
     volumes: [n8n_data:/home/node/.n8n]

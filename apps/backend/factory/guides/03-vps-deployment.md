@@ -1,41 +1,58 @@
-# VPS gratis/berbayar — panduan universal dari awal
-## 1. Pilih kapasitas
-Ubuntu LTS AMD64 paling sederhana. ARM64 memerlukan semua image dan wheels kompatibel. Lite 2–4 vCPU/4–8GB/30+GB, Core 4 vCPU/8GB/50+GB, Standard 4–8 vCPU/16GB/80+GB sebagai estimasi. Build Rust bisa lebih berat dari runtime. Free VPS micro 1 GB tidak cocok pipeline video; jangan memaksa. Provider gratis bisa menghentikan instance; kuota, disk, bandwidth, IP dan backup mungkin berbayar.
-## 2. SSH dan hardening
-Buat SSH key di komputer lokal:
-```bash
-ssh-keygen -t ed25519 -C tenrusl-operator
-```
-Tambahkan file public .pub saja pada portal provider. Simpan private key. Buat VM dengan image tepercaya, region, disk, public IP bila perlu. Firewall cloud batasi 22/tcp ke IP Anda; buka 80/443 hanya untuk HTTPS production. Jangan buka 5432, 8000, 5678, 11434 dan Docker socket. Perhatikan Docker port mapping dapat melewati UFW, jadi binding dan firewall provider keduanya wajib.
-```bash
-ssh USER@SERVER_IP
-sudo apt update && sudo apt upgrade
-sudo apt install -y ca-certificates curl git python3 unzip
-```
-USER mengikuti image provider. Gunakan user non-root dengan sudo; verifikasi akses SSH key pada sesi kedua sebelum menonaktifkan password login/root login. Terapkan patch rutin. Ikuti [Ubuntu](02-local-installation/ubuntu.md) untuk Docker atau OS sesuai.
-## 3. Transfer source
-Dari komputer:
-```bash
-scp TenRusl-AI-Content-Factory-Rust-v1.0.0.zip USER@SERVER_IP:~/
-```
-Pada server ekstrak; jika repository Git sendiri sudah ada gunakan clone release terpercaya.
-```bash
-unzip TenRusl-AI-Content-Factory-Rust-v1.0.0.zip
+# ☁️ Deployment VPS — v1.3.0
+## 1. Kapasitas & persiapan
+Linux AMD64 dengan Docker Engine native, Compose, Python 3.10+, systemd dan sudo; ARM64 harus diverifikasi. Gunakan operator non-root terpercaya. Docker group setara akses root. Pilih provider dan lokasi sesuai biaya, kuota dan izin hosting. [Profil dan anggaran](22-profiles-integrations.md) membedakan CPU Docker, RAM, root storage dan volume/model.
+
+~~~bash
+cat /etc/os-release
+uname -m
+free -h
+df -h / /data  # hilangkan /data bila tidak ada
+docker info --format 'CPU={{.NCPU}} RAM={{.MemTotal}} Root={{.DockerRootDir}}'
+docker compose version
+~~~
+
+Instabox: contoh sebelumnya Docker 2 CPU, RAM 7.8 GiB, root bebas 11 GiB awal, /data 16 GiB (kemudian root 3.7 GiB). Mini/lite layak dinilai, standard/full HOLD. Angka bukan keadaan saat ini. Periksa [Instabox fresh deployment](23-deployment-reference.md).
+## 2. SSH dan firewall
+Buat SSH key di laptop jika provider mendukung, upload public key saja. Gunakan username/port aktual. Verifikasi host key. Uji login kedua sebelum mengubah SSH. Instal Docker dari [panduan OS](02-local-installation/README.md) dan dokumentasi resmi. Batasi SSH pada admin; buka 80/443 hanya bila HTTPS dibutuhkan. Docker published ports dapat melewati firewall host; selalu gunakan loopback dan provider firewall. Docker resmi: https://docs.docker.com/engine/network/port-publishing/ (versi sebelum 28.0.0 memiliki caveat L2 untuk port loopback).
+
+## 3. Source: clone atau ZIP
+Pada VPS: pilih direktori project baru, clone, kemudian verifikasi commit yang benar-benar memuat v1.3.0. Repository main bisa berubah.
+~~~bash
+git clone https://github.com/kakrusliandika/TenRusl-AI-Content-Factory.git TenRusl-AI-Content-Factory
 cd TenRusl-AI-Content-Factory
+git log -1 --oneline
+git status --short
+grep 'tenrusl-content-factory:1.3.0' compose.yml
+~~~
+Alternatif: transfer ZIP release dari laptop menggunakan SCP, ekstrak isi ZIP datar ke direktori kosong. Gunakan nama file aktual dan jangan overwrite instalasi lama.
+~~~bash
+mkdir TenRusl-v130
+unzip TenRusl-AI-Content-Factory-v1.3.0-Deployment-Docs-Synchronized.zip -d TenRusl-v130
+cd TenRusl-v130
+sha256sum -c MANIFEST.sha256
+~~~
+## 4. Instalasi
+~~~bash
+bash install.sh --profile lite --check-only
 bash install.sh --profile lite
-```
-## 4. Private access (disarankan free trial)
-Dari laptop: `ssh -L 8000:127.0.0.1:8000 USER@SERVER_IP`, buka localhost:8000. Tidak perlu domain, atau port publik UI. Jangan membuka port 8000 ke jaringan luar. Kredensial `python3 scripts/manage.py credentials` pada server.
-## 5. Domain dan HTTPS production
-Pada instalasi **baru**, buat DNS A/AAAA menuju alamat public server (AAAA hanya jika IPv6 berfungsi). Buka 80/443; pastikan tidak konflik Caddy/Nginx existing. Gunakan:
-```bash
-bash install.sh --profile core --mode vps --domain factory.example.com
-```
-Bila sudah terinstal, backup dahulu, pertahankan FACTORY_DB; ubah FACTORY_DEPLOYMENT=vps, FACTORY_DOMAIN=domain aktual, COOKIE_SECURE=true dalam .env lalu manager start. Port internal localhost tidak untuk login HTTP setelah cookie secure. Caddy meminta sertifikat; DNS/routing salah membuat TLS gagal. Jangan set domain contoh secara literal. Dashboard https://domain-anda. Jika menggunakan Nginx existing, pertahankan mode local, reverse_proxy ke localhost:8000, set COOKIE_SECURE=true dan TLS secara eksplisit; jangan aktifkan Caddy bersamaan.
-## 6. Verifikasi dan operasi
-- `python3 scripts/manage.py status`, `doctor`, `logs`. Pastikan panel, API dan worker running/healthy.
-- `curl -fsS https://domain-anda/healthz` → {"status":"ok"}.
-- Uji login salah, login benar, create draft, script review, render QC, approval, export. Uji unauthorized request 401 dan port internal tertutup dari jaringan luar.
-- Backup terenkripsi off-site, test restore pada instance lain. Jadwalkan backup maintenance, pantau disk. Jangan menganggap free VPS menjamin 24/7 atau backup provider menggantikan restore.
-## 7. Biaya dan decommission
-Periksa biaya CPU/disk/network/IP/snapshot dan trial expiry pada portal. Budget alert bukan hard spending cap. Stop VM mungkin masih memicu biaya disk/IP/snapshot. Saat selesai, backup, verifikasi, uninstall container, lalu hapus resource cloud yang tidak digunakan melalui console.
+python3 scripts/manage.py config-check
+python3 scripts/manage.py status
+curl -fsS http://127.0.0.1:8000/healthz
+~~~
+Jika HOLD jangan lanjut; pilih mini atau tambah resource. `--prepare-only` membuat .env tanpa start, berguna untuk disk bind dan prasyarat full. Contoh semua profil/flag: [22](22-profiles-integrations.md). Jangan menjalankan agent sebagai root. Agent systemd memproses tindakan allowlist saja.
+## 5. Akses privat (direkomendasikan)
+Di VPS baca bootstrap password secara privat: `python3 scripts/manage.py credentials`. Di **laptop**, ganti USER/SERVER dan port SSH sesuai provider.
+~~~bash
+ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30   -L 127.0.0.1:18001:127.0.0.1:8000 USER@SERVER
+~~~
+Terminal diam normal; jangan tutup selama tunnel dipakai. Di terminal laptop lain `curl -fsS http://127.0.0.1:18001/healthz`. Buka http://127.0.0.1:18001/ dan /api/control/ui. Untuk komponen gunakan tunnel per port sesuai [referensi](23-deployment-reference.md). Jangan memindahkan binding server ke 0.0.0.0.
+
+## 6. Domain HTTPS (opsional, fresh)
+DNS A/AAAA, TCP 80/443, port tidak konflik, firewall/VPN untuk admin:
+~~~bash
+bash install.sh --profile lite --mode vps --domain factory.example.com --check-only
+bash install.sh --profile lite --mode vps --domain factory.example.com
+~~~
+Ganti domain dengan domain aktual. Caddy melalui panel, cookie Secure; login HTTP via tunnel tidak sesuai saat Secure aktif. Pada existing deployment lakukan maintenance, review .env/overlay dan backup; installer tidak mengubah mode diam-diam. Jika proxy existing (Nginx/Caddy), gunakan local mode + HTTPS reverse proxy ke 127.0.0.1:8000; set COOKIE_SECURE=true setelah TLS valid; jangan aktifkan dua proxy yang berebut port. n8n/gateway tetap privat. 
+## 7. Operasi dan pengujian
+App Manager → periksa anggaran, konfigurasi dan instal komponen yang didukung. Connections → uji n8n/gateway. Operations → pantau ID sama. Security → rotasi admin. Backup/restore SQLite panel atau full CLI untuk PostgreSQL. Uji [acceptance](18-testing.md), [maintenance](10-maintenance.md) dan [upgrade](19-control-center-upgrade.md). Free provider tidak menjamin compute gratis 24/7; cek biaya dan resource yang tertinggal.

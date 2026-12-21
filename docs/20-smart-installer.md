@@ -1,16 +1,12 @@
-# 🚀 Smart Installer — TenRusl AI Content Factory v1.2.0-rc.3
+# 🚀 Smart Installer — TenRusl AI Content Factory v1.3.0
 
-> Release candidate. Panduan ini tidak menganggap semua VPS identik. Instalasi core, ketersediaan agen host, model siap, dan inferensi berhasil adalah status berbeda.
+> Source untuk staging. Panduan ini tidak menganggap semua VPS identik. Instalasi core, ketersediaan agen host, model siap, dan inferensi berhasil adalah status berbeda.
 
 ## 🧭 1. Pilih server dan profil
 
-| Profil | Database | Target kapasitas host |
-|---|---|---|
-| Lite (disarankan) | SQLite | 4+ GiB RAM, 2+ CPU, 10+ GiB disk kosong untuk build + AI |
-| Core | PostgreSQL | 8+ GiB RAM, 4+ CPU, 15+ GiB disk kosong |
-| Standard | PostgreSQL | 16+ GiB RAM, 4+ CPU, 25+ GiB disk kosong |
+Gunakan [Profil & integrasi v1.3.0](22-profiles-integrations.md). Tersedia mini, lite, core (kompatibilitas), standard, full-ai dan full-components. Jalankan preflight --check-only dengan nama profil yang benar sebelum instalasi; flag ini tidak membuat .env.
 
-Batas awal Lite: Docker minimal 2 GiB RAM/1 CPU, 6 GiB disk kosong sebelum cold build (target 10+ GiB), 3 GiB jika image RC.3 sudah ada. AI memerlukan 4 GiB RAM Docker dan 2.5 GiB RAM host tersedia, plus 3 GiB cadangan root + budget image 1500 MiB, dan 2 GiB cadangan disk model + 512 MiB. Angka adalah **gate konservatif**, bukan jaminan peak build. Pada 2 CPU gunakan satu worker/1 thread FFmpeg; AI satu CPU dan maksimal satu request. Hindari render berat bersamaan inferensi.
+Budget mencakup cold build 6 GiB root atau 3 GiB jika image core sudah tersedia, data 2 GiB, dan biaya tambahan setiap target. Lite memerlukan minimal 3 GiB Docker RAM/1 CPU; AI opsional memerlukan 4 GiB Docker RAM dan 2,5 GiB RAM host tersedia. Docker dan containerd bisa memakai filesystem terpisah. Pada 2 CPU gunakan satu worker/1 thread FFmpeg, hindari render berat bersamaan inferensi.
 
 ✅ Linux x86_64 atau ARM64, systemd, Python 3.10+, Docker Engine/Compose v2+, operator non-root yang berwenang menggunakan sudo/Docker.
 ⚠️ Linux tanpa systemd, rootless Docker, Podman, LXC terbatas, Windows/macOS dan Docker Desktop: setup manual atau core-only dengan `--skip-host-agent --skip-ai`. Dukungan arsitektur image optional harus dicek per image. Jangan anggap layanan arm64 tersedia hanya karena core kompatibel.
@@ -53,7 +49,7 @@ sudo dnf install -y git ca-certificates curl python3 sudo
 Docker resmi: https://docs.docker.com/engine/install/fedora/ dan https://docs.docker.com/engine/install/rhel/. Untuk distro turunan periksa versi yang didukung. SELinux tetap aktif; tangani label bind mount secara spesifik jika perlu.
 
 ### 🍎 macOS / 🪟 Windows
-Gunakan Docker Desktop dan Compose Linux containers. Pada Windows dianjurkan WSL2 Linux dengan systemd untuk host agent. Instal Python 3.10+ dan Git. Desktop native: jalankan core-only; jangan gunakan agen Linux/systemd secara native. Kebijakan lisensi Docker Desktop berbeda berdasarkan jenis organisasi; cek https://docs.docker.com/subscription/desktop-license/ sebelum penggunaan komersial.
+Gunakan Docker Desktop dan Compose Linux containers. WSL2 dengan Docker Desktop integration tetap core-only; agen hanya pada Linux systemd dengan native local Docker default, sudo dan operator yang memenuhi preflight. Instal Python 3.10+ dan Git. Desktop native: jalankan core-only; jangan gunakan agen Linux/systemd secara native. Kebijakan lisensi Docker Desktop berbeda berdasarkan jenis organisasi; cek https://docs.docker.com/subscription/desktop-license/ sebelum penggunaan komersial.
 
 ### 🔑 Operator Docker
 Jika provider memberi root, buat operator administratif sesuai kebijakan organisasi, lalu login ulang sebagai operator tersebut. Contoh Debian/Ubuntu (ganti nama bila sudah ada):
@@ -71,19 +67,20 @@ Keanggotaan grup docker setara akses root. Hanya berikan ke admin tepercaya. Jan
 
 ## 📥 4. Clone dan init
 
-Gunakan release/commit yang sudah direview. Paket ZIP RC.3 ini belum otomatis masuk GitHub; setelah Anda publikasi, checkout tag/commit release yang sesuai. Untuk sementara ekstrak ZIP ke direktori bersih dan gunakan perintah install yang sama.
+Gunakan release/commit yang sudah direview. Paket ZIP v1.3.0 ini belum otomatis masuk GitHub; setelah Anda publikasi, checkout tag/commit release yang sesuai. Untuk sementara ekstrak ZIP ke direktori bersih dan gunakan perintah install yang sama.
 
 ```bash
 git clone https://github.com/kakrusliandika/TenRusl-AI-Content-Factory.git
 cd TenRusl-AI-Content-Factory
 git status --short
 git log -1 --oneline
+bash install.sh --profile lite --check-only
 bash install.sh --profile lite
 ```
 
 🔧 Default command memulai:
-1. Generate .env acak dan monitor.env (0600); konfigurasi existing tidak ditimpa.
-2. Deteksi platform, Docker context lokal, Compose, disk, CPU, RAM. Jika root, remote daemon, kapasitas tidak cukup atau systemd tidak ada, stop dengan penjelasan.
+1. Deteksi platform, Docker context lokal, Compose, disk, CPU, RAM; hitung cumulative budget. Jika root, remote daemon, kapasitas tidak cukup atau systemd tidak ada, stop dengan penjelasan.
+2. Setelah gate lulus, generate .env acak dan monitor.env (0600); konfigurasi existing tidak ditimpa.
 3. Siapkan spool dengan UID/GID container yang dibutuhkan; pasang core API, worker, Rust panel.
 4. Daftarkan systemd host agent dengan persetujuan sudo lokal (satu kali). Tidak ada Docker socket di API.
 5. Masukkan instalasi AI lokal ke antrean agen. Unduh model pinned dan cocokkan SHA256; tarik image digest-pinned. Model hanya dipasang bila budget terpenuhi.
@@ -97,6 +94,10 @@ bash install.sh --profile lite --prepare-only   # hanya konfigurasi
 bash install.sh --profile lite --skip-ai       # core + agen
 bash install.sh --profile lite --skip-host-agent --skip-ai # desktop / core-only
 bash install.sh --profile lite --n8n           # n8n opt-in, cek budget lebih dulu
+bash install.sh --profile mini
+bash install.sh --profile standard --check-only
+bash install.sh --profile full-ai --check-only
+bash install.sh --profile full-components --check-only
 ```
 Default mode local, port 8000. Ganti port pertama kali dengan --port 8001. Untuk mode HTTPS publik, review Caddy/firewall/DNS lalu gunakan --mode vps --domain example.com. Jangan expose n8n/gateway/AI ke internet. VPS mode mengubah COOKIE_SECURE; bila existing .env, perubahan tidak otomatis diterapkan.
 
@@ -174,7 +175,7 @@ Tidak ada global prune otomatis. Jangan gunakan `docker system prune -a --volume
 
 ## 🔄 10. Upgrade instalasi existing (termasuk Instabox)
 
-**Jangan clone/overwrite direktori live langsung.** Simpan .env, monitor.env, compose override, seluruh databasenya dan volume bind, serta backup file video. Pastikan antrean job dan operasi kosong. Periksa image/disk root. Review override yang masih menunjuk tag lama; jangan boot RC.3 memakai image extended v1.1.0. Build/validasi RC.3 pada staging terlebih dahulu. Stop host agent secara eksplisit saat maintenance, lalu backup dan upgrade sesuai docs/19-control-center-upgrade.md dan docs/10-maintenance.md. Pastikan lisensi dan digest upstream masih aman sebelum pull. Installer tidak memindahkan /var/lib/containerd atau mengganti volume otomatis.
+**Jangan clone/overwrite direktori live langsung.** Simpan .env, monitor.env, compose override, seluruh databasenya dan volume bind, serta backup file video. Pastikan antrean job dan operasi kosong. Periksa image/disk root. Review override yang masih menunjuk tag lama; jangan boot v1.3.0 memakai image extended v1.1.0. Build/validasi v1.3.0 pada staging terlebih dahulu. Stop host agent secara eksplisit saat maintenance, lalu backup dan upgrade sesuai docs/19-control-center-upgrade.md dan docs/10-maintenance.md. Pastikan lisensi dan digest upstream masih aman sebelum pull. Installer tidak memindahkan /var/lib/containerd atau mengganti volume otomatis.
 
 Instabox dengan root 3.7 GiB terakhir dilaporkan **tidak memenuhi gate cold build**. Gunakan ruang /data untuk proyek/model; siapkan ruang root/runtime Docker melalui prosedur provider atau staging build. Jangan menurunkan reserve hanya untuk memaksa install.
 
@@ -185,3 +186,6 @@ Instabox dengan root 3.7 GiB terakhir dilaporkan **tidak memenuhi gate cold buil
 - Uji backup/restore database dan verifikasi artikel/media terpisah.
 - Jalankan render template end-to-end, ffprobe, ekspor, verifikasi SHA256.
 - Audit dependency/image/secret, uji restart VPS, recovery, quota, browser desktop/tablet/mobile. Jangan nyatakan production-ready sebelum uji live selesai.
+
+## Pembaruan deployment v1.3.0
+Native Desktop/WSL/Codespaces gunakan `--skip-host-agent --skip-ai` pada preflight dan instalasi. Semua enam profil memiliki gate kumulatif; full tidak identik 64 katalog. Setelah konfigurasi gunakan manager config-check. Referensi: [profil](22-profiles-integrations.md), [deployment](23-deployment-reference.md).

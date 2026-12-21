@@ -1,12 +1,13 @@
+# SQLite/persistent media and optional service data only; PostgreSQL and Caddy named volumes remain on Docker storage.
 # Opt-in: scripts/prepare-instabox.sh creates these directories.
 # Existing custom compose.override.yml remains authoritative; do not migrate volumes silently.
 services:
   api:
     volumes:
-      - /data/tenrusl-factory/models:/models:ro
+      - ${FACTORY_MODELS_DIR:-/data/tenrusl-factory/models}:/models:ro
   worker:
     volumes:
-      - /data/tenrusl-factory/models:/models:ro
+      - ${FACTORY_MODELS_DIR:-/data/tenrusl-factory/models}:/models:ro
 volumes:
   factory_data:
     driver: local

@@ -118,39 +118,58 @@ def main():
     p=argparse.ArgumentParser()
     sub=p.add_subparsers(dest="cmd",required=True)
     i=sub.add_parser("install")
-    i.add_argument("--profile",choices=["lite","core","standard"],default="lite")
+    from bootstrap import preflight, PROFILES, normalize
+    i.add_argument("--profile",type=normalize,choices=list(PROFILES),default="lite")
+    i.add_argument("--allow-partial",action="store_true",help="Skip components blocked by explicit prerequisites; capacity gate remains mandatory")
     i.add_argument("--mode",choices=["local","vps"],default="local")
     i.add_argument("--domain",default="")
     i.add_argument("--port",type=int,default=8000)
     i.add_argument("--n8n",action="store_true")
     i.add_argument("--prepare-only",action="store_true")
     i.add_argument("--check-only",action="store_true",help="Read-only VPS and Docker capacity check; no config creation")
-    i.add_argument("--skip-ai",action="store_true",help="Only core and host agent")
+    i.add_argument("--skip-ai",action="store_true",help="Skip AI service/model provisioning; lite keeps core and host agent")
     i.add_argument("--skip-host-agent",action="store_true",help="Core only; use manual host setup later")
-    for n in ("start","stop","status","doctor","logs","credentials","upgrade","uninstall"): sub.add_parser(n)
+    for n in ("start","stop","status","doctor","logs","credentials","upgrade","uninstall","config-check"): sub.add_parser(n)
     gc=sub.add_parser("gc");gc.add_argument("--apply",action="store_true")
     sub.add_parser("gateway-secrets")
     b=sub.add_parser("backup");b.add_argument("--output")
     r=sub.add_parser("restore");r.add_argument("archive");r.add_argument("--confirm-fresh",required=True,action="store_true")
-    a=p.parse_args()
+    import sys
+    argv=sys.argv[1:]
+    if "--profile" in argv:
+        pos=argv.index("--profile")
+        if argv[pos+1:pos+2]==["full"] and argv[pos+2:pos+3] in (["ai"],["komponen"],["components"]):
+            argv[pos+1:pos+3]=["full-"+argv[pos+2]]
+    a=p.parse_args(argv)
     if a.cmd=="install":
         if a.check_only:
-            from bootstrap import doctor,needs_build
-            try: doctor({},build=needs_build(),skip_host_agent=a.skip_host_agent,allow_existing=True)
-            except (RuntimeError,OSError,subprocess.SubprocessError) as ex: raise SystemExit("Preflight HOLD: "+(str(ex) if isinstance(ex,RuntimeError) else type(ex).__name__)) from None
+            from bootstrap import preflight
+            try: preflight(read_env() if ENV.exists() else {},a.profile,a.skip_ai,a.skip_host_agent,a.n8n,a.allow_partial,allow_existing=True)
+            except (RuntimeError,ValueError,OSError,subprocess.SubprocessError) as ex: raise SystemExit("Preflight HOLD: "+(str(ex) if isinstance(ex,RuntimeError) else type(ex).__name__)) from None
             print("PASS: minimum preflight gate; no changes.");return
         if os.name=="posix" and platform.system()=="Linux" and os.geteuid()==0 and not a.skip_host_agent and not a.prepare_only:
             raise SystemExit("Use a non-root trusted Docker operator; see docs/20-smart-installer.md")
+        if ENV.exists() and read_env().get("FACTORY_PROFILE","lite")!=a.profile:
+            raise SystemExit("Existing profile differs; use staged migration or fresh deployment, not silent database/profile changes.")
+        if not a.prepare_only:
+            try: preflight(read_env() if ENV.exists() else {},a.profile,a.skip_ai,a.skip_host_agent,a.n8n,a.allow_partial)
+            except (RuntimeError,ValueError,OSError,subprocess.SubprocessError) as ex: raise SystemExit("Preflight HOLD: "+str(ex)) from None
         if not ENV.exists():
             if not 1024<=a.port<=65535: p.error("Port must be 1024..65535")
             e=read_env(ROOT/".env.example")
             values={k:secrets.token_hex(32) for k in ("ADMIN_PASSWORD","AUTOMATION_TOKEN","DB_PASSWORD","N8N_ENCRYPTION_KEY","ROUTER_PASSWORD","ROUTER_JWT","ROUTER_API_SECRET","FREEAPI_ENCRYPTION_KEY")}
             e.update(values)
-            e.update(FACTORY_PROFILE=a.profile,FACTORY_DB="sqlite" if a.profile=="lite" else "postgres",FACTORY_DEPLOYMENT=a.mode,FACTORY_DOMAIN=a.domain,COOKIE_SECURE="true" if a.mode=="vps" else "false",LOCAL_PORT=str(a.port),FACTORY_N8N="true" if a.n8n else "false",FFMPEG_THREADS="1" if a.profile=="lite" else "2" if a.profile=="core" else "4",WORKER_CPUS="1" if a.profile=="lite" else "2" if a.profile=="core" else "4",WORKER_MEMORY="2048m" if a.profile!="standard" else "4096m")
+            profile=PROFILES[a.profile]
+            e.update(FACTORY_PROFILE=a.profile,FACTORY_DB=profile["db"],FACTORY_DEPLOYMENT=a.mode,FACTORY_DOMAIN=a.domain,COOKIE_SECURE="true" if a.mode=="vps" else "false",LOCAL_PORT=str(a.port),FACTORY_N8N="false",FACTORY_INSTALL_N8N="true" if a.n8n else "false",FFMPEG_THREADS=profile["threads"],WORKER_CPUS=profile["worker_cpu"],WORKER_MEMORY=profile["worker_ram"],MAX_QUEUED_JOBS=str({"mini":5,"lite":5,"core":10,"standard":15,"full-ai":20,"full-components":20}[a.profile]))
             validate(e);write_env(e)
         else: print("Existing .env preserved. Edit configuration explicitly; no silent migration.")
     if not ENV.exists(): raise SystemExit("Run install first")
     e=read_env();validate(e)
+    if a.cmd=="config-check":
+        if not (ROOT/"monitor.env").is_file(): raise SystemExit("monitor.env missing; run install --prepare-only first")
+        compose(e,"config","--quiet")
+        print("PASS: Compose configuration (no containers started)")
+        return
     if not (ROOT/"monitor.env").exists():
         fd=os.open(ROOT/"monitor.env",os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600);os.close(fd)
     if a.cmd=="gateway-secrets":
@@ -166,8 +185,8 @@ def main():
     if a.cmd=="install" and a.prepare_only: print("Generated configuration; keep .env private.");return
     if a.cmd=="install":
         from bootstrap import bootstrap
-        try: bootstrap(e,compose,a.skip_ai,a.skip_host_agent)
-        except (RuntimeError,OSError,subprocess.SubprocessError) as ex:
+        try: bootstrap(e,compose,a.skip_ai,a.skip_host_agent,a.allow_partial,a.n8n)
+        except (RuntimeError,ValueError,OSError,subprocess.SubprocessError) as ex:
             import sys
             sys.path.insert(0,str(ROOT/"apps/backend/factory"))
             from control_diagnostics import classify,RULES

@@ -1,22 +1,22 @@
-TenRusl AI Content Factory v1.2.0-rc.3 — Flat Vector Control Center
-Validation date: 2026-12-21
-Baseline: RC.2 Smart Installer ZIP (manifest checked); RC.1 contains no additional paths.
-No GitHub push, no live Instabox changes.
+TenRusl AI Content Factory v1.3.0 — Deployment & Docs Synchronized
+Date: 2026-12-21
+Basis: previous v1.3.0 Profile-Integration-Control-Center ZIP/source.
+No repository push, no live Instabox changes.
 
-PASS: Python compileall (backend, scripts, tests).
-PASS: JavaScript module syntax and 4 Node operation-state regression tests.
-PASS: Bash syntax (install.sh and scripts/*.sh).
-PASS: Static HTML check (43 unique IDs), local asset references and SVG XML.
-PASS: 19 Python unittest tests, including actual local FFmpeg rendering,
-      SQLite backup/restore, password rotation, admin/CSRF checks, operation
-      file mode, queued history, race status re-read, invalid request durable
-      failure, duplicate claim prevention and unsupported action rejection.
-WARN: FastAPI/Starlette TestClient deprecation warning from installed tools.
-NOT RUN: Fresh Rust WASM compile and Axum production browser smoke (Cargo
-         and Rust toolchain unavailable). Old generated WASM deliberately
-         removed; Docker or scripts/build-panel.sh must compile current source.
-BLOCKED: Real Chromium Control Center smoke attempt: /usr/bin/chromium
-         launcher exists but actual binary is absent (exit 127).
-NOT RUN: Docker build/pull/up, real systemd and cross-UID Instabox execution,
-         real llama.cpp inference, PostgreSQL integration run, VPS load tests.
-No production certification; run CI and deployment validation before rollout.
+CURRENT PASS: Python unittest 42 discovered, 41 passed, 1 skipped
+              (Docker Compose matrix test requires real CLI; opt-in in CI).
+CURRENT PASS: 4 Node operation-state regression tests.
+CURRENT PASS: Python compileall; Bash syntax; JavaScript module syntax.
+CURRENT PASS: 11 YAML files parsed (main Compose, 9 overlays, CI);
+              Dev Container JSON parsed; 45 canonical guides match embedded
+              exactly; local documentation links; config-check mock command
+              verifies config --quiet only and missing config behavior.
+CURRENT PASS: Existing offline FFmpeg, SQLite backup/restore, profile gates,
+              n8n mocked API/credentials, MCP/CLI and state regression suite.
+NOT RUN: Real Docker Compose merge/build/pull/up; CI job added to validate
+         real Compose config on isolated fixtures without service start.
+NOT RUN: Rust/WASM compile, live Chromium/UI, real systemd/agent, PostgreSQL
+         runtime, live n8n/gateway/model inference and provider deployments.
+NOT RUN: External CVE scans, load test and production disaster recovery.
+Dependency pins carried forward; no claim all latest upstream.
+Source staging package, not production certification.
