@@ -8,7 +8,9 @@ x-common: &common
   cap_drop: [ALL]
   security_opt: [no-new-privileges:true]
   read_only: true
-  tmpfs: [/tmp:size=128m]
+  tmpfs:
+    - /tmp:size=128m
+    - /home/factory:size=32m,uid=10001,gid=10001,mode=0700,noexec,nosuid,nodev
   volumes:
     - factory_data:/data
   environment: &base-env
