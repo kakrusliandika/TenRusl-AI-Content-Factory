@@ -9,7 +9,22 @@ N8N="http://n8n:5678/api/v1/workflows"
 TEMPLATES=("01-manual-draft.json","02-schedule-draft.json","03-health-check.json")
 # Dockerfile bundles source templates; native tests use repo source.
 HERE=Path(__file__).parent
-WORKFLOWS=next((p for p in (HERE/"workflow_templates",HERE.parents[2]/"workflows/n8n") if p.is_dir()),HERE/"workflow_templates")
+def _resolve_workflows():
+    """Resolve workflow templates in packaged and source environments."""
+    packaged = HERE / "workflow_templates"
+
+    if packaged.is_dir():
+        return packaged
+
+    for parent in HERE.parents:
+        candidate = parent / "workflows" / "n8n"
+        if candidate.is_dir():
+            return candidate
+
+    return packaged
+
+
+WORKFLOWS = _resolve_workflows()
 LOCK=threading.Lock()
 
 def starter(name):
